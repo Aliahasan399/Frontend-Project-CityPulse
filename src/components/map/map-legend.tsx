@@ -1,5 +1,8 @@
+"use client";
+
 import { MAP_LAYERS } from "@/components/map/map-layers";
 import type { MapLayerId } from "@/types/domain";
+import { useTranslation } from "@/i18n/useTranslation";
 import { cn } from "@/lib/utils";
 
 export function MapLegend({
@@ -9,6 +12,7 @@ export function MapLegend({
   layerIds: MapLayerId[];
   className?: string;
 }) {
+  const { t } = useTranslation();
   const layers = MAP_LAYERS.filter((layer) => layerIds.includes(layer.id));
   if (layers.length === 0) return null;
   return (
@@ -28,7 +32,7 @@ export function MapLegend({
               style={{ backgroundColor: layer.color }}
             />
           )}
-          {layer.id.replace(/([A-Z])/g, " $1").replace(/^./, (char) => char.toUpperCase())}
+          {t(layer.labelKey)}
         </li>
       ))}
     </ul>

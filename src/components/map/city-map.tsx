@@ -569,7 +569,17 @@ export function CityMap({
       marker.remove();
       if (markerRef.current === marker) markerRef.current = null;
     };
-  }, [userLocation, overlayVersion]);
+  }, [userLocation]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !userLocation) return;
+    map.easeTo({
+      center: userLocation,
+      zoom: Math.max(map.getZoom(), 13.5),
+      duration: 650,
+    });
+  }, [userLocation]);
 
   const fitVisibleData = useCallback(() => {
     const map = mapRef.current;
@@ -624,7 +634,7 @@ export function CityMap({
       role="application"
       aria-label={ariaLabel}
     >
-      <div ref={containerRef} className="absolute inset-0" />
+      <div ref={containerRef} className="h-full w-full" />
 
       {!ready ? (
         <div className="pointer-events-none absolute inset-x-0 bottom-4 left-1/2 z-10 flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-surface/90 px-3.5 py-2 text-xs font-medium text-muted shadow-[var(--shadow-1)] backdrop-blur">

@@ -59,7 +59,8 @@ export const DEFAULT_DASHBOARD_WIDGETS = DASHBOARD_WIDGET_IDS.map((id) => ({
   visible: true,
 }));
 
-export const DEMO_MAP_LAYERS: MapLayerId[] = ["metro", "traffic", "incidents"];
+export const DEFAULT_MAP_LAYERS: MapLayerId[] = ["traffic", "metro", "incidents", "places"];
+export const DEMO_MAP_LAYERS: MapLayerId[] = DEFAULT_MAP_LAYERS;
 
 export function isNavActive(pathname: string, href: string): boolean {
   if (href === "/") return pathname === "/";

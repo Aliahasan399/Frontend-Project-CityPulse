@@ -11,6 +11,7 @@ export function Switch({
   disabled = false,
   className,
   id,
+  ariaLabel,
 }: {
   checked: boolean;
   onCheckedChange: (checked: boolean) => void;
@@ -19,6 +20,7 @@ export function Switch({
   disabled?: boolean;
   className?: string;
   id?: string;
+  ariaLabel?: string;
 }) {
   const generatedId = useId();
   const switchId = id ?? generatedId;
@@ -30,6 +32,7 @@ export function Switch({
       type="button"
       role="switch"
       aria-checked={checked}
+      aria-label={ariaLabel}
       aria-labelledby={label ? labelId : undefined}
       aria-describedby={description ? descId : undefined}
       disabled={disabled}

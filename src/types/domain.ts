@@ -346,6 +346,7 @@ export interface JourneyLeg {
   headwayMinutes?: number;
   instruction: string;
   geometry?: Coordinates[];
+  emissionsGrams?: number;
 }
 
 export interface JourneyOption {

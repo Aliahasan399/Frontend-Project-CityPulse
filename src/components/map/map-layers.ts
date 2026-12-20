@@ -116,4 +116,4 @@ export const MAP_LAYER_BY_ID: Record<MapLayerId, MapLayerMeta> = Object.fromEntr
   MAP_LAYERS.map((layer) => [layer.id, layer]),
 ) as Record<MapLayerId, MapLayerMeta>;
 
-export const LIVE_SAFE_LAYERS: MapLayerId[] = ["saved", "places", "services", "incidents", "roadworks"];
+export const LIVE_SAFE_LAYERS: MapLayerId[] = ["saved", "places"];

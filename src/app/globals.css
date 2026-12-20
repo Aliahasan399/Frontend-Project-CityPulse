@@ -184,6 +184,13 @@ button:disabled {
   border-radius: 18px;
 }
 
+.hero-desk {
+  background:
+    radial-gradient(110% 150% at 100% 0%, var(--accent-soft) 0%, transparent 48%),
+    radial-gradient(90% 130% at 88% 100%, var(--teal-soft) 0%, transparent 44%),
+    var(--surface);
+}
+
 .hairline {
   border-color: var(--line);
 }
