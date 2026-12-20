@@ -1,5 +1,6 @@
 import { GAZETTEER } from "@/data/gazetteer";
 import { getDemoAlerts } from "@/data/demo/alerts";
+import { DEMO_STOPS, getDemoTransitRoutes } from "@/data/demo/transit";
 import type { DataMode } from "@/types/domain";
 
 export type SearchEntryGroup = "place" | "alert" | "transit" | "section";
@@ -28,6 +29,28 @@ export function buildLocalSearchEntries(mode: DataMode): SearchEntry[] {
   }));
 
   if (mode === "demo") {
+    for (const route of getDemoTransitRoutes()) {
+      entries.push({
+        id: `route-${route.id}`,
+        label: `${route.code} · ${route.name}`,
+        subtitle: `${route.mode === "metro" ? "Metro" : route.mode === "bus" ? "Bus" : "Train"} route · Demo`,
+        href: `/transit/${route.id}`,
+        group: "transit",
+        keywords: [route.code, route.name, route.operator, route.summary].join(" "),
+      });
+    }
+    for (const stop of DEMO_STOPS) {
+      entries.push({
+        id: `stop-${stop.id}`,
+        label: stop.name,
+        subtitle: `${stop.area} · Transit stop`,
+        href: `/explore?lat=${stop.coordinates[1]}&lng=${stop.coordinates[0]}&label=${encodeURIComponent(stop.name)}&area=${encodeURIComponent(stop.area)}&kind=transit&selected=stop-${stop.id}`,
+        group: "transit",
+        keywords: [stop.name, stop.nameBn ?? "", stop.area, ...stop.modes].join(" "),
+        coordinates: stop.coordinates,
+        area: stop.area,
+      });
+    }
     for (const alert of getDemoAlerts()) {
       entries.push({
         id: `alert-${alert.id}`,

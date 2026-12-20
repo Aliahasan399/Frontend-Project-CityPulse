@@ -233,10 +233,7 @@ export function getSourceById(id: string): SourceMeta | undefined {
   return DATA_SOURCES.find((item) => item.id === id);
 }
 
-export function sourceWithRuntime(
-  meta: SourceMeta,
-  runtime: Partial<Pick<SourceMeta, "observedAt" | "retrievedAt" | "updatedAt" | "status">>,
-): SourceMeta {
+export function sourceWithRuntime(meta: SourceMeta, runtime: Partial<SourceMeta>): SourceMeta {
   return { ...meta, ...runtime };
 }
 
