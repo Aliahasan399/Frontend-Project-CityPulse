@@ -1,0 +1,27 @@
+import type { MetadataRoute } from "next";
+
+export default function manifest(): MetadataRoute.Manifest {
+  return {
+    name: "CityPulse — Dhaka City Companion",
+    short_name: "CityPulse",
+    description:
+      "Urban mobility and public intelligence for Dhaka: weather, air quality, journeys, transit reference, traffic, alerts, and nearby services.",
+    start_url: "/",
+    scope: "/",
+    display: "standalone",
+    orientation: "portrait-primary",
+    background_color: "#071213",
+    theme_color: "#071213",
+    categories: ["navigation", "utilities", "weather"],
+    icons: [
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+    shortcuts: [
+      { name: "Explore map", short_name: "Map", url: "/explore" },
+      { name: "Journey planner", short_name: "Plan", url: "/journeys" },
+      { name: "Air quality", short_name: "Air", url: "/environment" },
+    ],
+  };
+}
