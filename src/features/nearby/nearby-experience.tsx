@@ -389,7 +389,11 @@ export function NearbyExperience({ initial }: { initial: NearbyInitial }) {
                 {t("nearby.legendPlace")}
               </span>
               <span>
-                {dataMode === "demo" ? t("nearby.attributionDemo") : t("nearby.attributionOsm")}
+                {dataMode === "demo"
+                  ? t("nearby.attributionDemo")
+                  : data?.meta.id === "osm-nominatim-nearby"
+                    ? t("nearby.attributionOsmFallback")
+                    : t("nearby.attributionOsm")}
               </span>
             </div>
           </section>
@@ -494,12 +498,16 @@ export function NearbyExperience({ initial }: { initial: NearbyInitial }) {
               <div className="border-t border-line px-5 py-3 text-[11px] leading-relaxed text-faint">
                 {dataMode === "demo"
                   ? t("nearby.demoSourceNote")
-                  : t("nearby.osmSourceNote", {
-                      observed: data.meta.observedAt
-                        ? formatDateTime(data.meta.observedAt, language)
-                        : t("common.unknown"),
-                      retrieved: formatTime(data.retrievedAt, language),
-                    })}
+                  : data.meta.id === "osm-nominatim-nearby"
+                    ? t("nearby.nominatimSourceNote", {
+                        retrieved: formatTime(data.retrievedAt, language),
+                      })
+                    : t("nearby.osmSourceNote", {
+                        observed: data.meta.observedAt
+                          ? formatDateTime(data.meta.observedAt, language)
+                          : t("common.unknown"),
+                        retrieved: formatTime(data.retrievedAt, language),
+                      })}
               </div>
             ) : null}
           </section>

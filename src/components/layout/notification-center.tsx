@@ -28,16 +28,17 @@ export function NotificationCenter() {
       <PopoverPrimitive.Trigger asChild>
         <button
           type="button"
-          aria-label={t("shell.notifications")}
           className="relative flex size-11 items-center justify-center rounded-xl border border-transparent text-muted transition-colors hover:border-line hover:bg-surface-2 hover:text-ink"
         >
+          <span className="sr-only">
+            {alerts.length > 0 ? `${t("shell.notifications")}: ` : t("shell.notifications")}
+          </span>
           <Bell aria-hidden="true" className="size-[18px]" />
           {alerts.length > 0 ? (
             <span
               className={cn(
                 "absolute top-2 right-2 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[9px] font-bold leading-4 text-accent-ink",
               )}
-              aria-hidden="true"
             >
               {alerts.length > 9 ? "9+" : alerts.length}
             </span>

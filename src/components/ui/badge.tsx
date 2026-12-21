@@ -66,14 +66,14 @@ const genericSeverityStyle: Record<Severity, { className: string; icon: typeof C
   low: { className: "border-good/30 bg-good-soft text-good", icon: CircleCheck, label: "Low" },
   moderate: { className: "border-warn/30 bg-warn-soft text-warn", icon: CircleDashed, label: "Moderate" },
   high: { className: "border-danger/30 bg-danger-soft text-danger", icon: TriangleAlert, label: "High" },
-  critical: { className: "border-danger/45 bg-danger text-white", icon: CircleAlert, label: "Critical" },
+  critical: { className: "border-danger/70 bg-surface text-danger", icon: CircleAlert, label: "Critical" },
 };
 
 const trafficSeverityStyle: Record<TrafficSeverity, { className: string; icon: typeof CircleCheck; label: string }> = {
   low: { className: "border-good/30 bg-good-soft text-good", icon: CircleCheck, label: "Flowing" },
   moderate: { className: "border-warn/30 bg-warn-soft text-warn", icon: CircleDashed, label: "Moderate" },
   heavy: { className: "border-danger/30 bg-danger-soft text-danger", icon: TriangleAlert, label: "Heavy" },
-  severe: { className: "border-danger/45 bg-danger text-white", icon: CircleAlert, label: "Severe" },
+  severe: { className: "border-danger/70 bg-surface text-danger", icon: CircleAlert, label: "Severe" },
 };
 
 export function SeverityBadge({

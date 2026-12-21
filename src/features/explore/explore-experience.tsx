@@ -395,7 +395,7 @@ export function ExploreExperience({ focus, initialSelectedId }: ExploreExperienc
                       id="explore-search-suggestions"
                       role="listbox"
                       aria-label={t("explore.searchLabel")}
-                      className="absolute top-full left-0 mt-1.5 w-full overflow-hidden rounded-2xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-2)]"
+                      className="absolute top-full left-0 z-30 mt-1.5 w-full overflow-hidden rounded-2xl border border-line-strong bg-surface p-1.5 shadow-[var(--shadow-2)]"
                     >
                       {suggestions.length === 0 ? (
                         <li className="px-3 py-2 text-xs leading-relaxed text-muted">

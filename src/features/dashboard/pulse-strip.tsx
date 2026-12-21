@@ -5,6 +5,7 @@ import { ArrowUpRight, CloudSun, Gauge, Siren, Wind } from "lucide-react";
 import { DataStatusBadge } from "@/components/ui/badge";
 import { getDemoTrafficCorridors, currentDhakaHour } from "@/data/demo/traffic";
 import { useAirQuality } from "@/hooks/use-air-quality";
+import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useLocalReports } from "@/hooks/use-local-data";
 import { useWeather } from "@/hooks/use-weather";
 import { useTranslation } from "@/i18n/useTranslation";
@@ -21,10 +22,15 @@ export function PulseStrip() {
   const weather = useWeather();
   const air = useAirQuality();
   const reports = useLocalReports();
+  const hydrated = useIsHydrated();
 
-  const now = weather.data ? new Date(weather.data.retrievedAt) : new Date();
+  const now = hydrated
+    ? weather.data
+      ? new Date(weather.data.retrievedAt)
+      : new Date()
+    : new Date(0);
   const corridors = getDemoTrafficCorridors(now);
-  const hour = currentDhakaHour(now);
+  const hour = hydrated ? currentDhakaHour(now) : 6;
   const readings = corridors.map((corridor) => readingFromCorridor(corridor, hour, now));
   const cityIndex = averageIndex(readings);
 
@@ -40,7 +46,9 @@ export function PulseStrip() {
           <h2 className="font-display text-sm font-semibold text-ink">{t("dash.pulseTitle")}</h2>
           <span className="text-[11px] text-muted">
             {t("dash.pulseAsOf", {
-              time: formatTime(weather.data?.retrievedAt ?? new Date().toISOString(), language),
+              time: hydrated
+                ? formatTime(weather.data?.retrievedAt ?? new Date().toISOString(), language)
+                : "—",
             })}
           </span>
         </div>

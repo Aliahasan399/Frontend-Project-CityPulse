@@ -148,6 +148,7 @@ export function formatDistance(
   unit: DistanceUnit,
   language: Language = "en",
 ): string {
+  if (!Number.isFinite(km)) return "—";
   const value = convertDistanceKm(km, unit);
   const digits = value < 10 ? 1 : 0;
   return `${formatNumber(value, language, {

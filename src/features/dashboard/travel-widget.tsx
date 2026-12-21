@@ -7,6 +7,7 @@ import { DataStatusBadge, Pill } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { GAZETTEER_BY_ID } from "@/data/gazetteer";
+import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useTranslation } from "@/i18n/useTranslation";
 import { formatCurrencyBdt, formatNumber } from "@/lib/format";
 import { ALL_TRAVEL_MODES, MODE_COLORS, planJourneys } from "@/lib/routing";
@@ -27,6 +28,7 @@ export function TravelWidget({ compact }: { compact: boolean }) {
   const setDataMode = useAppStore((state) => state.setDataMode);
   const commuteConfig = useAppStore((state) => state.commuteConfig);
   const [now] = useState(() => new Date());
+  const hydrated = useIsHydrated();
 
   const originId =
     commuteConfig && GAZETTEER_BY_ID[commuteConfig.fromId] ? commuteConfig.fromId : "uttara-north";
@@ -64,13 +66,19 @@ export function TravelWidget({ compact }: { compact: boolean }) {
       className="h-full"
       title={t("dash.travelTitle")}
       description={
-        origin && destination
+        origin && destination && hydrated
           ? `${origin.name} → ${destination.name} · ${t("dash.travelAt", { time: departureTime })}`
           : t("dash.travelDesc")
       }
       action={<DataStatusBadge status="simulated" compact />}
     >
-      {dataMode === "live" ? (
+      {!hydrated ? (
+        <div className="space-y-3" role="status" aria-label={t("common.loading")}>
+          <div className="h-12 animate-pulse rounded-xl bg-surface-3/70" />
+          <div className="h-12 animate-pulse rounded-xl bg-surface-3/70" />
+          <div className="h-12 animate-pulse rounded-xl bg-surface-3/70" />
+        </div>
+      ) : dataMode === "live" ? (
         <div className="flex h-full min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface-2/40 px-5 py-6 text-center">
           <span className="mb-3 flex size-10 items-center justify-center rounded-2xl bg-surface-3 text-muted">
             <FlaskConical aria-hidden="true" className="size-4" />

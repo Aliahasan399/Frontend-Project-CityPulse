@@ -661,7 +661,7 @@ export function planJourneys(input: PlanJourneysInput): JourneyOption[] {
   if (enabledTransit.length > 0) {
     const graph = buildGraph(origin, destination, enabledModes, routes);
     const variants: Array<{ preference: JourneyPreference; stepFree: boolean }> = [
-      { preference: input.preference, stepFree: false },
+      { preference: input.preference, stepFree: input.preference === "step-free" },
       { preference: "fastest", stepFree: false },
       { preference: "cheapest", stepFree: false },
       { preference: "fewest-transfers", stepFree: false },

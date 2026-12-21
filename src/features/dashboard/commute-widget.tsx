@@ -7,6 +7,7 @@ import { DataStatusBadge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
 import { GAZETTEER_BY_ID } from "@/data/gazetteer";
+import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useSavedJourneys, useSavedPlaces } from "@/hooks/use-local-data";
 import { useTranslation } from "@/i18n/useTranslation";
 import { formatCurrencyBdt, formatNumber } from "@/lib/format";
@@ -22,6 +23,7 @@ export function CommuteWidget() {
   const savedPlaces = useSavedPlaces();
   const savedJourneys = useSavedJourneys();
   const [now] = useState(() => new Date());
+  const hydrated = useIsHydrated();
 
   const origin = commuteConfig ? GAZETTEER_BY_ID[commuteConfig.fromId] : undefined;
   const destination = commuteConfig ? GAZETTEER_BY_ID[commuteConfig.toId] : undefined;
@@ -59,7 +61,12 @@ export function CommuteWidget() {
         </Link>
       }
     >
-      {!commuteConfig || !origin || !destination ? (
+      {!hydrated ? (
+        <div className="space-y-3" role="status" aria-label={t("common.loading")}>
+          <div className="h-12 animate-pulse rounded-xl bg-surface-3/70" />
+          <div className="h-24 animate-pulse rounded-xl bg-surface-3/70" />
+        </div>
+      ) : !commuteConfig || !origin || !destination ? (
         <div className="flex h-full flex-col">
           <div className="rounded-2xl border border-dashed border-line-strong bg-surface-2/40 px-4 py-5">
             <span className="mb-3 flex size-10 items-center justify-center rounded-2xl bg-accent-soft text-accent">

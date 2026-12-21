@@ -274,7 +274,12 @@ export function WeatherExperience() {
             title={t("weather.hourlyTitle")}
             description={t("weather.hourlyDesc")}
           >
-            <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-2">
+            <div
+              role="region"
+              aria-label={t("weather.hourlyTitle")}
+              tabIndex={0}
+              className="-mx-1 flex gap-2 overflow-x-auto rounded-xl px-1 pb-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
               {data.hourly.map((point, index) => {
                 const pointCondition = getWeatherConditionInfo(point.condition);
                 const date = toDate(point.time);

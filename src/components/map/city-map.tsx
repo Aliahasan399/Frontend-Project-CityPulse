@@ -194,7 +194,9 @@ export function CityMap({
       const currentActive = new Set(activeLayersRef.current);
       const currentSelected = selectedIdRef.current;
 
-      for (const layer of uniqueLineLayers(allLines)) {
+      // Sources and workers are created on demand for active layers only. A layer that is never
+      // enabled costs no clustering worker or GeoJSON source.
+      for (const layer of uniqueLineLayers(allLines).filter((item) => currentActive.has(item))) {
         const source = sourceIdForLines(layer);
         map.addSource(source, {
           type: "geojson",
@@ -237,7 +239,7 @@ export function CityMap({
         } as unknown as AddLayerObject);
       }
 
-      for (const layer of uniquePointLayers(allPoints)) {
+      for (const layer of uniquePointLayers(allPoints).filter((item) => currentActive.has(item))) {
         const source = sourceIdForPoints(layer);
         map.addSource(source, {
           type: "geojson",
@@ -464,9 +466,14 @@ export function CityMap({
     const map = mapRef.current;
     if (!map || !overlayReadyRef.current) return;
 
+    const activeSet = new Set(activeLayers);
     const missingSource =
-      uniquePointLayers(points).some((layer) => !map.getSource(sourceIdForPoints(layer))) ||
-      uniqueLineLayers(lines).some((layer) => !map.getSource(sourceIdForLines(layer)));
+      uniquePointLayers(points).some(
+        (layer) => activeSet.has(layer) && !map.getSource(sourceIdForPoints(layer)),
+      ) ||
+      uniqueLineLayers(lines).some(
+        (layer) => activeSet.has(layer) && !map.getSource(sourceIdForLines(layer)),
+      );
 
     if (missingSource) {
       rebuildOverlay(map);

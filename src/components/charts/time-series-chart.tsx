@@ -159,7 +159,7 @@ export function TimeSeriesChart({
               <Bar
                 key={entry.key}
                 dataKey={entry.key}
-                name={entry.key}
+                name={entry.label}
                 fill={entry.color}
                 radius={[5, 5, 2, 2]}
                 maxBarSize={28}
@@ -185,7 +185,7 @@ export function TimeSeriesChart({
                 key={entry.key}
                 type="monotone"
                 dataKey={entry.key}
-                name={entry.key}
+                name={entry.label}
                 stroke={entry.color}
                 strokeWidth={2.2}
                 strokeDasharray={entry.strokeDasharray}
@@ -222,7 +222,7 @@ export function TimeSeriesChart({
                 key={entry.key}
                 type="monotone"
                 dataKey={entry.key}
-                name={entry.key}
+                name={entry.label}
                 stroke={entry.color}
                 strokeWidth={2.2}
                 fill={`url(#${gradientId}-${index})`}

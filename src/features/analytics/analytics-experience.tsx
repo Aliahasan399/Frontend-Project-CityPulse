@@ -348,6 +348,21 @@ export function AnalyticsExperience({ initial }: { initial: AnalyticsInitial }) 
         });
   }
 
+  function formatSummaryValue(value: number): string {
+    if (effectiveMetric === "temperature") {
+      return formatTemperature(
+        temperatureUnit === "f" ? ((value - 32) * 5) / 9 : value,
+        temperatureUnit,
+        language,
+        1,
+      );
+    }
+    if (effectiveMetric === "traffic-index" || effectiveMetric === "aqi") {
+      return formatNumber(Math.round(value), language);
+    }
+    return `${formatNumber(value, language, { maximumFractionDigits: 1 })} µg/m³`;
+  }
+
   function formatAxisLabel(label: string): string {
     if (effectiveMetric === "traffic-index") return label;
     const date = new Date(label);
@@ -510,7 +525,7 @@ export function AnalyticsExperience({ initial }: { initial: AnalyticsInitial }) 
               </InlineNotice>
             ) : null}
 
-            <div className="grid gap-4 lg:grid-cols-12">
+            <div className="grid items-start gap-4 lg:grid-cols-12">
               <Panel
                 className="lg:col-span-8"
                 title={t("an.chartTitle", { metric: metricLabel, area: areaLabel })}
@@ -586,10 +601,13 @@ export function AnalyticsExperience({ initial }: { initial: AnalyticsInitial }) 
                 <Panel title={t("an.summaryTitle")} description={t("an.summaryDesc")}>
                   <dl className="grid grid-cols-2 gap-2.5">
                     {[
-                      { label: t("an.latest"), value: summary.latest !== null ? formatMetricValue(summary.latest) : "—" },
-                      { label: t("an.average"), value: summary.average !== null ? formatMetricValue(summary.average) : "—" },
-                      { label: t("an.minimum"), value: summary.minimum !== null ? formatMetricValue(summary.minimum) : "—" },
-                      { label: t("an.maximum"), value: summary.maximum !== null ? formatMetricValue(summary.maximum) : "—" },
+                      {
+                        label: effectiveMetric === "traffic-index" ? t("an.endOfProfile") : t("an.latest"),
+                        value: summary.latest !== null ? formatSummaryValue(summary.latest) : "—",
+                      },
+                      { label: t("an.average"), value: summary.average !== null ? formatSummaryValue(summary.average) : "—" },
+                      { label: t("an.minimum"), value: summary.minimum !== null ? formatSummaryValue(summary.minimum) : "—" },
+                      { label: t("an.maximum"), value: summary.maximum !== null ? formatSummaryValue(summary.maximum) : "—" },
                     ].map((item) => (
                       <div key={item.label} className="rounded-2xl border border-line bg-surface-2/50 px-3.5 py-3">
                         <dt className="text-[11px] text-muted">{item.label}</dt>

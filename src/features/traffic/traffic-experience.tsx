@@ -264,44 +264,44 @@ export function TrafficExperience({ initialCorridorId }: { initialCorridorId?: s
 
       <div className="space-y-4">
         <Panel bodyClassName="p-0 sm:p-0" className="overflow-hidden">
-          <dl className="grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
+          <div className="grid grid-cols-2 divide-line lg:grid-cols-4 lg:divide-x">
             <div className="border-b border-line px-5 py-4 lg:border-b-0">
-              <dt className="text-[11px] font-medium text-muted">{t("traffic.cityIndex")}</dt>
-              <dd className="mt-1.5 flex items-baseline gap-2">
+              <p className="text-[11px] font-medium text-muted">{t("traffic.cityIndex")}</p>
+              <p className="mt-1.5 flex items-baseline gap-2">
                 <span className="font-display text-3xl font-semibold text-ink tabular">{cityIndex}</span>
                 <span className="text-xs text-muted">/ 100</span>
-              </dd>
+              </p>
               <p className="mt-1 text-[11px] text-muted">{t("traffic.cityIndexNote")}</p>
             </div>
             <div className="border-b border-line px-5 py-4 lg:border-b-0">
-              <dt className="text-[11px] font-medium text-muted">{t("traffic.slowestCorridor")}</dt>
-              <dd className="mt-1.5 truncate text-[15px] font-semibold text-ink">
+              <p className="text-[11px] font-medium text-muted">{t("traffic.slowestCorridor")}</p>
+              <p className="mt-1.5 truncate text-[15px] font-semibold text-ink">
                 {language === "bn" && slowestCorridor?.nameBn ? slowestCorridor.nameBn : slowestCorridor?.name}
-              </dd>
+              </p>
               <p className="mt-1 text-[11px] text-muted">
                 {SEVERITY_LABELS[slowest?.severity ?? "low"]} · {slowest?.travelMinutes ?? "—"} min · {slowest?.avgSpeedKph ?? "—"} km/h
               </p>
             </div>
             <div className="px-5 py-4">
-              <dt className="text-[11px] font-medium text-muted">{t("traffic.heavyCorridors")}</dt>
-              <dd className="mt-1.5 flex items-baseline gap-2">
+              <p className="text-[11px] font-medium text-muted">{t("traffic.heavyCorridors")}</p>
+              <p className="mt-1.5 flex items-baseline gap-2">
                 <span className="font-display text-3xl font-semibold text-ink tabular">{heavyCount}</span>
                 <span className="text-xs text-muted">of {corridors.length}</span>
-              </dd>
+              </p>
               <p className="mt-1 text-[11px] text-muted">{t("traffic.heavyNote")}</p>
             </div>
             <div className="px-5 py-4">
-              <dt className="text-[11px] font-medium text-muted">{t("traffic.peakPenalty")}</dt>
-              <dd className="mt-1.5 flex items-baseline gap-2">
+              <p className="text-[11px] font-medium text-muted">{t("traffic.peakPenalty")}</p>
+              <p className="mt-1.5 flex items-baseline gap-2">
                 <span className="font-display text-3xl font-semibold text-ink tabular">
                   +{extraMinutes(peakReading)} min
                 </span>
-              </dd>
+              </p>
               <p className="mt-1 text-[11px] text-muted">
                 {selectedCorridor.name} · {t("traffic.peakAt", { hour: formatHourLabel(hourlyPeak.peakHour) })}
               </p>
             </div>
-          </dl>
+          </div>
         </Panel>
 
         <div className="grid gap-4 lg:grid-cols-12">
@@ -378,7 +378,7 @@ export function TrafficExperience({ initialCorridorId }: { initialCorridorId?: s
                 }
               />
             ) : (
-              <ul className="space-y-2">
+              <ul className="max-h-none space-y-2 lg:max-h-[420px] lg:overflow-y-auto lg:pr-1.5">
                 {visibleCorridors.map((corridor) => {
                   const reading = readings.find((item) => item.corridorId === corridor.id);
                   if (!reading) return null;

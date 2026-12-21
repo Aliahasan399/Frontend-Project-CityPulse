@@ -56,7 +56,7 @@ export function TransitWidget({ compact }: { compact: boolean }) {
                     className="flex items-center gap-3 rounded-xl px-2 py-2.5 transition-colors hover:bg-surface-2"
                   >
                     <span
-                      className="flex h-8 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 font-display text-[11px] font-bold text-white"
+                      className="flex h-8 min-w-10 shrink-0 items-center justify-center rounded-lg px-2 font-display text-[11px] font-bold text-[#071213]"
                       style={{ backgroundColor: route.color }}
                     >
                       {route.code}

@@ -21,12 +21,12 @@ export function CitySelector({ compact = false }: { compact?: boolean }) {
       <PopoverPrimitive.Trigger asChild>
         <button
           type="button"
-          aria-label={`${t("shell.city")}: ${cityName}`}
           className={cn(
             "inline-flex h-10 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 text-sm font-medium text-ink transition-colors hover:border-line-strong hover:bg-surface-3",
             compact && "h-11 px-2.5",
           )}
         >
+          <span className="sr-only">{t("shell.city")}: </span>
           <MapPin aria-hidden="true" className="size-4 text-accent" />
           <span>{cityName}</span>
           {!compact && (

@@ -56,9 +56,10 @@ export function Topbar({
         <button
           type="button"
           onClick={onOpenSearch}
+          data-testid="global-search-trigger"
           className="hidden h-10 w-44 items-center gap-2 rounded-xl border border-line bg-surface-2 px-3 text-left text-[13px] text-muted transition-colors hover:border-line-strong hover:bg-surface-3 md:flex xl:w-64"
-          aria-label={t("shell.searchLabel")}
         >
+          <span className="sr-only">{t("shell.searchLabel")}: </span>
           <Search aria-hidden="true" className="size-4 shrink-0" />
           <span className="min-w-0 flex-1 truncate">{t("shell.searchPlaceholder")}</span>
           <kbd className="rounded-md border border-line bg-surface px-1.5 py-0.5 font-sans text-[10px] text-faint">
@@ -85,6 +86,7 @@ export function Topbar({
             type="button"
             onClick={() => setLanguage(language === "en" ? "bn" : "en")}
             aria-label={t("shell.language")}
+            data-testid="language-toggle"
             className="hidden size-11 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-2 hover:text-ink sm:flex"
           >
             <Languages aria-hidden="true" className="size-[18px]" />
@@ -96,6 +98,7 @@ export function Topbar({
             type="button"
             onClick={() => setTheme(resolvedTheme === "dark" ? "light" : "dark")}
             aria-label={t("shell.theme")}
+            data-testid="theme-toggle"
             className="hidden size-11 items-center justify-center rounded-xl text-muted transition-colors hover:bg-surface-2 hover:text-ink sm:flex"
           >
             {resolvedTheme === "dark" ? (

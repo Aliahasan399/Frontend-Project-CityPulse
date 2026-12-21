@@ -66,6 +66,21 @@ export const SOURCES = {
     notes:
       "Names and categories come from OSM tags. Completeness varies by neighbourhood. No phone numbers, opening hours, or operational status are shown.",
   }),
+  osmNominatimNearby: source({
+    id: "osm-nominatim-nearby",
+    provider: "OpenStreetMap contributors via Nominatim (bounded fallback search)",
+    dataset: "On-demand nearby essential services (structured, bounded viewbox query)",
+    sourceUrl: "https://nominatim.org/release-docs/latest/api/Search/",
+    observedAt: null,
+    retrievedAt: null,
+    updateInterval: "Queried on demand; used only when the primary Overpass query is unavailable",
+    status: "delayed",
+    geographicCoverage: "OpenStreetMap within a bounded box around the selected point, filtered to the chosen radius",
+    attribution: "© OpenStreetMap contributors · Nominatim",
+    license: "Open Database License (ODbL) 1.0; Nominatim public usage policy applies",
+    notes:
+      "Fallback for explicit “Find nearby” searches only — never autocomplete or background traffic. Public Nominatim limits apply; results are always verified against the chosen radius.",
+  }),
   mapData: source({
     id: "osm-map-data",
     provider: "OpenStreetMap contributors",

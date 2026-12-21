@@ -102,7 +102,10 @@ export function DashboardExperience() {
           />
         </svg>
         <div className="relative z-10">
-          <p className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-accent">
+          <p
+            suppressHydrationWarning
+            className="flex flex-wrap items-center gap-2 text-[12px] font-medium text-accent"
+          >
             <CalendarDays aria-hidden="true" className="size-3.5" />
             {formatDateLong(now, language)}
             <span className="text-faint" aria-hidden="true">
@@ -110,7 +113,10 @@ export function DashboardExperience() {
             </span>
             <span className="text-muted">{t("shell.sidebarTagline")}</span>
           </p>
-          <h1 className="mt-3 max-w-3xl font-display text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.01] font-semibold tracking-[-0.045em] text-balance text-ink">
+          <h1
+            suppressHydrationWarning
+            className="mt-3 max-w-3xl font-display text-[clamp(2.1rem,4.6vw,3.6rem)] leading-[1.01] font-semibold tracking-[-0.045em] text-balance text-ink"
+          >
             {t(greetingKey)}
           </h1>
           <p className="mt-3 max-w-[62ch] text-[15px] leading-relaxed text-muted">

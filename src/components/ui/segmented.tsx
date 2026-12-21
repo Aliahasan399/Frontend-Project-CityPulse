@@ -61,7 +61,7 @@ export function SegmentedControl<T extends string>({
               checked={active}
               disabled={option.disabled}
               onChange={() => onChange(option.value)}
-              className="sr-only"
+              className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-not-allowed"
             />
             {option.icon ? <span aria-hidden="true" className="inline-flex">{option.icon}</span> : null}
             {option.label}

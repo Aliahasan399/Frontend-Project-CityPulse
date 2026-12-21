@@ -6,8 +6,10 @@ import { ArrowUpRight, BellOff, Siren } from "lucide-react";
 import { Pill, SeverityBadge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Panel } from "@/components/ui/panel";
+import { Skeleton } from "@/components/ui/states";
 import { getDemoAlerts } from "@/data/demo/alerts";
-import { useDismissedAlerts, useLocalReports } from "@/hooks/use-local-data";
+import { useDismissedAlerts } from "@/hooks/use-local-data";
+import { useIsHydrated } from "@/hooks/use-hydrated";
 import { useTranslation } from "@/i18n/useTranslation";
 import { formatRelativeTime } from "@/lib/format";
 import { useAppStore } from "@/store/app-store";
@@ -16,8 +18,8 @@ export function AlertsWidget({ compact }: { compact: boolean }) {
   const { t, language } = useTranslation();
   const dataMode = useAppStore((state) => state.dataMode);
   const dismissed = useDismissedAlerts();
-  const reports = useLocalReports();
   const [now] = useState(() => new Date());
+  const hydrated = useIsHydrated();
 
   const alerts = useMemo(() => {
     const dismissedIds = new Set(dismissed.map((item) => item.id));
@@ -25,8 +27,6 @@ export function AlertsWidget({ compact }: { compact: boolean }) {
       .filter((alert) => !dismissedIds.has(alert.id))
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }, [dismissed, now]);
-
-  void reports;
 
   return (
     <Panel
@@ -40,7 +40,13 @@ export function AlertsWidget({ compact }: { compact: boolean }) {
         </Link>
       }
     >
-      {dataMode === "live" ? (
+      {!hydrated ? (
+        <div className="space-y-2.5" role="status" aria-label={t("common.loading")}>
+          {[0, 1, 2].map((item) => (
+            <Skeleton key={item} className="h-12 w-full" />
+          ))}
+        </div>
+      ) : dataMode === "live" ? (
         <div className="flex h-full min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-surface-2/40 px-5 py-7 text-center">
           <span className="mb-3 flex size-11 items-center justify-center rounded-2xl bg-surface-3 text-muted">
             <BellOff aria-hidden="true" className="size-5" />

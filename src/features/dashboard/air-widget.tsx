@@ -21,7 +21,13 @@ export function AirWidget() {
       title={t("dash.airTitle")}
       description={
         data
-          ? `${language === "bn" && data.station.nameBn ? data.station.nameBn : data.station.name} · ${data.station.area}`
+          ? `${language === "bn" && data.station.nameBn ? data.station.nameBn : data.station.name} · ${
+              data.station.area === data.station.name
+                ? data.station.isDemo
+                  ? t("env.demoStationShort")
+                  : data.station.area
+                : data.station.area
+            }`
           : t("dash.airDesc")
       }
       action={

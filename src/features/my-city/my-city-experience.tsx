@@ -42,6 +42,7 @@ import {
   useSavedJourneys,
   useSavedPlaces,
 } from "@/hooks/use-local-data";
+import { useStoreHydrated } from "@/hooks/use-store-hydrated";
 import { useTranslation } from "@/i18n/useTranslation";
 import {
   formatCurrencyBdt,
@@ -75,6 +76,22 @@ function defaultConfig(config: CommuteConfig | null): CommuteConfig {
 }
 
 export function MyCityExperience() {
+  const hydrated = useStoreHydrated();
+  if (!hydrated) {
+    return (
+      <div className="space-y-4" role="status" aria-label="Loading My City">
+        <div className="h-24 animate-pulse rounded-[22px] bg-surface-3/60" />
+        <div className="grid gap-4 lg:grid-cols-12">
+          <div className="h-[420px] animate-pulse rounded-[22px] bg-surface-3/60 lg:col-span-5" />
+          <div className="h-[420px] animate-pulse rounded-[22px] bg-surface-3/60 lg:col-span-7" />
+        </div>
+      </div>
+    );
+  }
+  return <MyCityContent />;
+}
+
+function MyCityContent() {
   const { t, language } = useTranslation();
   const { toast } = useToast();
   const savedPlaces = useSavedPlaces();

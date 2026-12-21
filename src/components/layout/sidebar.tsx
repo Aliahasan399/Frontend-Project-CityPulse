@@ -18,7 +18,7 @@ export function Sidebar() {
 
   const renderGroup = (label: string, items: typeof CITY_NAV) => (
     <div>
-      <p className="px-3 pb-1.5 text-[10.5px] font-semibold tracking-[0.12em] text-sidebar-muted/70 uppercase">
+      <p className="px-3 pb-1.5 text-[10.5px] font-semibold tracking-[0.12em] text-sidebar-muted uppercase">
         {label}
       </p>
       <ul className="space-y-0.5">
@@ -100,7 +100,7 @@ export function Sidebar() {
             {t("shell.footerNote")}
           </p>
         </div>
-        <p className="px-1 text-[10.5px] leading-relaxed text-sidebar-muted/75">
+        <p className="px-1 text-[10.5px] leading-relaxed text-sidebar-muted">
           CityPulse · Dhaka city desk
         </p>
       </div>

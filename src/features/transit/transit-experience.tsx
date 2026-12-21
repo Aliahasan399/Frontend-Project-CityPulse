@@ -214,7 +214,7 @@ export function TransitExperience() {
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex min-w-0 items-center gap-3">
                         <span
-                          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-2xl px-2 font-display text-sm font-bold text-white"
+                          className="flex h-11 min-w-11 shrink-0 items-center justify-center rounded-2xl px-2 font-display text-sm font-bold text-[#071213]"
                           style={{ backgroundColor: route.color }}
                         >
                           {route.code}

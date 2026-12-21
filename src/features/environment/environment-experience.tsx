@@ -321,7 +321,7 @@ export function EnvironmentExperience({ initialStationId }: { initialStationId?:
               center={[90.3956, 23.7465]}
               ariaLabel={t("env.stationMap")}
               fitOnDataChange
-              focusSelected
+              focusSelected={false}
               cooperativeGestures
             />
           </div>
@@ -349,7 +349,9 @@ export function EnvironmentExperience({ initialStationId }: { initialStationId?:
                     />
                     <span className="min-w-0 flex-1">
                       <span className="block text-[13px] font-medium text-ink">{item.name}</span>
-                      <span className="block text-[11px] text-muted">{item.area}</span>
+                      <span className="block text-[11px] text-muted">
+                        {item.area === item.name ? t("env.demoStationShort") : item.area}
+                      </span>
                     </span>
                     <span className="text-right">
                       <span className="block text-sm font-semibold text-ink tabular">

@@ -1,9 +1,29 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
+
+/** Radix restores focus only when a Dialog.Trigger is used; these dialogs are controlled externally. */
+function useRestoreFocus(open: boolean) {
+  const restoreRef = useRef<HTMLElement | null>(null);
+  const wasOpenRef = useRef(false);
+
+  useEffect(() => {
+    if (open && !wasOpenRef.current) {
+      wasOpenRef.current = true;
+      restoreRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    } else if (!open && wasOpenRef.current) {
+      wasOpenRef.current = false;
+      const target = restoreRef.current;
+      restoreRef.current = null;
+      if (target && document.contains(target)) {
+        requestAnimationFrame(() => target.focus({ preventScroll: true }));
+      }
+    }
+  }, [open]);
+}
 
 function DialogFrame({
   open,
@@ -26,6 +46,7 @@ function DialogFrame({
   overlayClassName?: string;
   closeLabel?: string;
 }) {
+  useRestoreFocus(open);
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange}>
       <DialogPrimitive.Portal>
@@ -119,6 +140,7 @@ export function Sheet({
   hideHeader?: boolean;
   closeLabel?: string;
 }) {
+  useRestoreFocus(open);
   const sideClasses = {
     left: "cp-sheet-left inset-y-0 left-0 h-dvh w-[min(86vw,340px)] border-r",
     right: "cp-sheet-right inset-y-0 right-0 h-dvh w-[min(92vw,440px)] border-l",
