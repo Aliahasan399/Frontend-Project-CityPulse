@@ -1,48 +1,98 @@
 # CityPulse
 
-### Understand Your City. Move Smarter.
+**Understand Your City. Move Smarter.**
 
-**CityPulse** is a frontend-first urban mobility and public-intelligence platform for **Dhaka, Bangladesh** — built as a production-quality portfolio project with React, Next.js, TypeScript, MapLibre GL JS, accessible data visualization, and a local-first personal workspace.
+CityPulse is a city dashboard for Dhaka, Bangladesh. I built it to answer a few ordinary questions in one place: what is the weather and air quality like right now, how do I get from A to B, what is happening nearby, and where did each of those answers come from?
 
-It brings weather, air quality, public-transport reference, traffic analysis, journey comparison, alerts, nearby services, analytics, and private saved data into one coherent city companion. Every number tells you where it came from and whether it is **live**, **delayed**, **historical**, or **simulated**.
+It is a frontend-first Next.js application with no backend. Weather, air quality, nearby services, address search and map tiles come from public providers; anything that could not be verified is labelled as demonstration data.
 
-> **Live site:** [https://aliahasan399.github.io/Frontend-Project-CityPulse/](https://aliahasan399.github.io/Frontend-Project-CityPulse/) — deployed to GitHub Pages by GitHub Actions (static export of the Next.js app under the project base path `/Frontend-Project-CityPulse/`). See [Deployment](#deployment-github-pages) for how it is built and what Pages does not support.
+**Live site:** https://aliahasan399.github.io/Frontend-Project-CityPulse/
 
-![CityPulse command center — dark theme](docs/screenshots/desktop-dashboard.png)
+![CityPulse command center in dark theme](docs/screenshots/desktop-dashboard.png)
 
-## Why this project stands out
+## Why I built it
 
-- **Honest data architecture, not fake live feeds.** Weather and air quality use live Open-Meteo APIs; nearby services query OpenStreetMap on demand; traffic, transit, routing, and city alerts are clearly labelled demonstration datasets because no verified public Dhaka feeds are available. Live failures show error/retry states — never silently swapped demo values.
-- **A real map workspace.** MapLibre GL JS 6 with pan/zoom, three basemap styles, 10 independently toggleable layers, marker clustering, selection, zoom-to-fit, geolocation, mobile sheets, and a full accessible list view.
-- **A working multimodal journey comparator.** An in-browser graph router (direct walks, cycles, cars + bus/metro/train combinations, transfers, step-free and lower-emission variants) with explained assumptions, comparison table, shareable URL, save/notes.
-- **Local-first personal data.** Saved places, journeys with notes, favorites, commute comparison, and private incident reports (with optional photo) live in IndexedDB. Export as JSON or delete everything from Settings.
-- **Bilingual interface.** English and Bangla navigation, labels, guidance, and settings through a typed dictionary (`Record<TranslationKey, string>`), with Noto Sans Bengali.
-- **Evidence-backed quality.** 69 Vitest tests, 47 Playwright tests (Chromium desktop + mobile), axe scans on 15 routes with zero serious/critical violations, Lighthouse Accessibility 100, PWA shell, and documented performance measurements.
+Getting a simple answer about Dhaka usually means checking a weather app, an air-quality site, a map, and a couple of transport pages. Each one shows data in a different shape, and some of them present outdated or unofficial numbers as if they were live. I wanted one interface where every reading carries a source label, and where a missing feed is shown as missing instead of being filled in with a guess.
 
-## Features
+I worked on this project with AI assistance, using it as a development tool while I planned the architecture, reviewed the code, and checked behaviour in a real browser. The decisions below are ones I can explain and defend, and the limitations are written down on purpose.
 
-| Module | Route | What it does |
+## What it does
+
+| Area | Route | What you get |
 | --- | --- | --- |
-| Command center | `/` | City pulse strip, interactive map, alerts, air quality, weather, travel comparison, transit snapshot, commute widget, nearby places; hide/reorder/compact widgets, reset layout. |
-| Explore map | `/explore` | Interactive city map with layers (traffic, metro, bus stops/routes, air stations, incidents, roadworks, services, saved, reference places), clustering, geolocation, gazetteer search, map/list parity, mobile sheets. |
-| Journey planner | `/journeys` | Compare demo multimodal routes by time, cost, walking, transfers, stops, distance, emissions; preference selector; assumptions; shareable URLs; save with notes. |
-| Public transport | `/transit`, `/transit/[id]` | Metro/bus/train demo routes, search + mode filters, favorites, stop sequence, stop details, route facts, source status. No fictional live vehicles. |
-| Traffic | `/traffic` | Demo corridor map + list, saved corridors, demo hour selector, hourly congestion chart, peak windows, weekly rhythm; honest unavailable state in live mode. |
-| Air & environment | `/environment` | Live Open-Meteo (CAMS) grid-point AQI or six demo stations; gauge, category guidance, station map/list, 7-day hourly chart, pollutant details, scale legend. |
-| Weather | `/weather` | Live forecast or demo outlook; current conditions, 24-hour strip, 7-day forecast, travel considerations, saved-place weather, source metadata. |
-| Alerts | `/alerts` | Demo alerts with search, category/location filters, sort, bookmarks, dismiss/restore, details; private local incident reports stored on-device. |
-| Nearby services | `/nearby` | Hospitals, pharmacies, police, fire, metro/rail, bus stops, parking, parks. Live Overpass queries (with bounded Nominatim fallback) or demo set; radius, map/list, distances, save, directions. |
-| Analytics lab | `/analytics` | Metric/area/range/chart-type controls, lazy Recharts chart, table view, summary stats, provenance, CSV/JSON/Markdown export, shareable URL. |
-| My City | `/my-city` | Saved places (home/work/favorite), saved journeys + notes, favorites, recent activity, regular commute comparison with explicit calculations, JSON export, delete-all. |
-| Settings | `/settings` | Theme, language, units, default city, basemap, reduced motion, low-data mode, dashboard reset, data mode, local data management. |
-| Data sources | `/sources` | 15-dataset directory with provider, URL, cadence, coverage, units, licence, attribution, status, filter/search, and limitations. |
-| About | `/about` | Product principles, module status, data truths, architecture, stack, quality practices, limitations. |
+| Command center | `/` | City pulse strip, map widget, alerts, air quality, weather, travel comparison, transit snapshot, commute widget, nearby places. Widgets can be hidden, reordered, compacted and reset. |
+| Explore map | `/explore` | MapLibre map with ten toggleable layers, clustering, selection, geolocation, basemap switching, and a list view that mirrors the map. |
+| Journey planner | `/journeys` | Compares up to four demo multimodal options (walk, cycle, car, bus, metro, train) by time, cost, walking, transfers, emissions and step-free access. Shareable URLs, saved routes, private notes. |
+| Public transport | `/transit`, `/transit/[id]` | Six demo routes with stop sequences, stop details, fare bands and timetables. Clearly marked as demonstration data. |
+| Traffic | `/traffic` | Six demo corridors with an hour selector, hourly congestion chart and peak windows. Live mode shows an unavailable state. |
+| Air & environment | `/environment` | Live Open-Meteo air quality or six demo stations, with gauge, pollutant details, 7-day history and a scale legend. |
+| Weather | `/weather` | Live Open-Meteo forecast or a demo outlook: current conditions, 24-hour strip, seven-day view and travel considerations. |
+| Alerts | `/alerts` | Ten demo alerts with filters, bookmarks and dismiss/restore, plus private incident reports stored on the device. |
+| Nearby services | `/nearby` | Hospitals, pharmacies, police, fire, metro/rail, bus stops, parking and parks. Live OpenStreetMap queries with a radius and map/list views. |
+| Analytics lab | `/analytics` | Metric, area, range and chart controls, a table view, provenance, and CSV, JSON and Markdown exports. |
+| My City | `/my-city` | Saved places, saved journeys with notes, favourites, recent activity, commute comparison, JSON export and delete-all. |
+| Settings | `/settings` | Theme, English/Bangla, units, default city, basemap, reduced motion, low-data mode, data mode and local data controls. |
+| Data sources | `/sources` | A 15-dataset directory with provider, licence, cadence, coverage, status and limitations. |
+| About | `/about` | What the project is, how it is built and what it does not do. |
 
-Global features: command search (`Ctrl/⌘+K`) with gazetteer results and explicit Photon address search; notification center; data-mode banner/switch; mobile bottom nav + More sheet; installable PWA manifest; offline shell; skip link; reduced motion; light/dark themes; English/Bangla.
+Around those pages there is a global search (`Ctrl/⌘+K`), a notification center, an offline banner, a mobile bottom navigation bar and an installable PWA manifest.
+
+## Tech stack
+
+| Layer | Choice |
+| --- | --- |
+| Framework | Next.js 16.5.3 (App Router), React 19.3.1 |
+| Language | TypeScript 5.9.3, strict mode |
+| Styling | Tailwind CSS 4.3.5 over CSS custom-property tokens, Radix Dialog/Tabs/Tooltip/Popover, Lucide icons |
+| Maps | MapLibre GL JS 6.23.0, OpenFreeMap Liberty and CARTO Dark Matter/Voyager basemaps |
+| Data and state | TanStack Query 5, Zustand 5, Dexie 4 over IndexedDB, Zod 4, React Hook Form 7 |
+| Charts | Recharts 3.11.3, loaded lazily |
+| Quality | Vitest 5, Testing Library, Playwright 1.66, axe-core, ESLint 9, Lighthouse CLI |
+
+Versions and reasoning are in [`docs/TECH_STACK_DECISIONS.md`](docs/TECH_STACK_DECISIONS.md).
+
+## How it is put together
+
+```
+src/app/          Route files, metadata, manifest, robots, sitemap, error and loading states
+src/components/   App shell, layout, UI primitives, map core, lazy chart, providers
+src/features/     One folder per product area (dashboard, explore, journeys, transit, ...)
+src/data/         Dhaka gazetteer, source directory, demo fixtures
+src/hooks/        Weather, air-quality, nearby, geolocation, online and local-data hooks
+src/lib/          Provider adapters, routing, formatting, export, storage, theme, deployment
+src/store/        Zustand preferences store
+src/i18n/         English and Bangla dictionaries with a translation hook
+tests/ e2e/       Vitest unit/component tests and Playwright browser tests
+scripts/          Screenshots, performance, axe, live smoke and static-export checks
+docs/             Architecture, data feasibility, testing, performance, accessibility reports
+```
+
+A few rules hold the data layer together:
+
+- **One adapter per provider.** `src/lib/providers/*` calls the external API, validates the JSON with Zod, and returns a normalised object plus a `SourceMeta` record. Components never touch raw API shapes.
+- **Two data modes.** Demonstration mode is the first-run default and uses fixtures from `src/data/demo/`. Live mode calls Open-Meteo for weather and air quality, OpenStreetMap for nearby places, and shows an unavailable state for modules that have no verified live source.
+- **Three kinds of state.** TanStack Query holds fetched data, Zustand holds small user preferences, and Dexie/IndexedDB holds saved places, journeys, favourites and private reports. Shareable view state (filters, selected place, planner inputs) lives in the URL.
+- **Heavy things load late.** The map and charts use `next/dynamic` with `ssr: false`. Map sources are created only for active layers and updated in place.
+
+The full walkthrough is in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
+
+## Where the data comes from
+
+| Data | Source | Status |
+| --- | --- | --- |
+| Weather | Open-Meteo Forecast API | Live. CC BY 4.0, free tier is non-commercial. |
+| Air quality | Open-Meteo Air Quality API (CAMS) | Live. Modelled grid data for a coordinate, not a roadside monitor. |
+| Nearby services | OpenStreetMap via Overpass API | Live on demand. One category per explicit search, cached five minutes. |
+| Nearby fallback | Nominatim, bounded to the chosen radius | Used only when Overpass fails, with its own attribution. |
+| Address search | Photon (Komoot, OpenStreetMap data) | Live, only when the user submits a search, limited to Greater Dhaka. |
+| Basemaps | OpenFreeMap Liberty, CARTO Dark Matter/Voyager | Live tiles, attribution always shown. |
+| Traffic, transit, journey routing, demo stations, demo alerts | CityPulse fixtures | Simulated. Shown only in demonstration mode and labelled as such. |
+
+Traffic conditions, public transport routes, schedules and tracking, journey routing and city alerts are demonstration-only. I did not find documented, browser-accessible feeds for those in Dhaka, so the app shows clearly labelled sample data instead of pretending. The research is in [`docs/DATA_FEASIBILITY.md`](docs/DATA_FEASIBILITY.md), and the same information is available inside the app at `/sources`.
 
 ## Screenshots
 
-All screenshots were captured from the production build with `scripts/capture-screens.mjs` (1440×900 desktop, 390×844 mobile DPR 2). More in [`docs/screenshots/`](docs/screenshots).
+Captured from the production build with `scripts/capture-screens.mjs` (1440×900 desktop, 390×844 mobile at DPR 2). The rest are in [`docs/screenshots/`](docs/screenshots).
 
 | Explore map | Journey planner |
 | --- | --- |
@@ -52,10 +102,6 @@ All screenshots were captured from the production build with `scripts/capture-sc
 | --- | --- |
 | ![Air and environment](docs/screenshots/desktop-environment.png) | ![Analytics lab](docs/screenshots/desktop-analytics.png) |
 
-| Traffic | Alerts & local reports |
-| --- | --- |
-| ![Traffic](docs/screenshots/desktop-traffic.png) | ![Alerts](docs/screenshots/desktop-alerts.png) |
-
 | Nearby services | Data sources |
 | --- | --- |
 | ![Nearby services](docs/screenshots/desktop-nearby.png) | ![Data sources](docs/screenshots/desktop-sources.png) |
@@ -64,173 +110,118 @@ All screenshots were captured from the production build with `scripts/capture-sc
 | --- | --- |
 | <img src="docs/screenshots/mobile-dashboard.png" alt="Mobile dashboard" width="300" /> | <img src="docs/screenshots/mobile-explore.png" alt="Mobile explore" width="300" /> |
 
-## Technology stack
+## Run it locally
 
-- **Core:** Next.js 16.5.3 (App Router), React 19.3.1, TypeScript 5.9.3 (strict), Node ≥ 20.9
-- **Styling:** Tailwind CSS 4.3.5, CSS custom-property design tokens, light/dark themes, Radix Dialog/Tabs/Tooltip/Popover primitives, Lucide icons
-- **Mapping:** MapLibre GL JS 6.23.0 (WebGL2, ESM worker URL for Turbopack), OpenFreeMap Liberty + CARTO Dark Matter/Voyager basemaps
-- **Data & state:** TanStack Query 5, Zustand 5 (persisted preferences), Dexie 4/IndexedDB, Zod 4, React Hook Form 7
-- **Charts:** Recharts 3.11.3, lazy loaded; custom SVG/HTML indicators
-- **Quality:** Vitest 5, Testing Library, Playwright 1.66 (Chrome channel), axe-core, ESLint 9 + eslint-config-next, Lighthouse CLI
-
-Rationale and version checks: [`docs/TECH_STACK_DECISIONS.md`](docs/TECH_STACK_DECISIONS.md).
-
-## Architecture
-
-```
-src/app/                 Route shells, metadata, manifest, error/loading/404
-src/components/          Layout shell, UI primitives, map core, lazy chart, providers
-src/features/            dashboard, explore, journeys, transit, traffic, environment,
-                         weather, alerts, nearby, analytics, my-city, settings, sources, about
-src/data/                Cities, Dhaka gazetteer, source directory, demo fixtures
-src/hooks/               Weather/air/nearby queries, geolocation, online, hydration, local data
-src/lib/                 Format, geo, routing, export, traffic/air/weather rules, db, theme,
-                         provider adapters (Open-Meteo, Overpass, Nominatim, Photon)
-src/store/               Zustand app preferences
-src/i18n/                English/Bangla dictionaries + translation hook
-tests/                   Vitest unit & component tests
-e2e/                     Playwright smoke, workflow, mobile, accessibility specs
-scripts/                 Screenshot, performance, axe, live-smoke, icon generation scripts
-docs/                    Architecture, data, design, testing, performance, accessibility, report
-```
-
-**Rendering:** Server Components render metadata and static shells; focused Client Components handle browser APIs. There are **no Route Handlers or API routes** and no backend server.
-
-**Data flow:** UI → query hooks → provider adapters → external API; Zod validates payloads; normalized domain objects + `SourceMeta` reach components. Demo fixtures implement the same domain models with `status: "simulated"`.
-
-**Mode rules:** Demonstration Mode is the first-run default so every module is explorable; the persistent banner states that all demo readings/routes/alerts are simulated. Live / Available Data uses Open-Meteo for weather and air quality, on-demand OpenStreetMap for nearby, and marks every demo-only module unavailable. Errors are shown with retry; no silent fallback.
-
-**Performance:** Map and charts load via `next/dynamic(..., { ssr: false })`; map sources are built only for active layers and updated in place via `setData`; polling pauses in background tabs; service worker caches static shell assets only, never API responses.
-
-Full details: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
-## Getting started
-
-Requirements: Node.js ≥ 20.9 (tested on 26.5.0), npm, Google Chrome (for Playwright channel `chrome`).
+You need Node.js 20.9 or newer, npm, and Google Chrome if you want to run the Playwright tests (they use the installed Chrome channel).
 
 ```powershell
-cd "F:\FrontendProject(CityPulse)"
+git clone https://github.com/Aliahasan399/Frontend-Project-CityPulse.git
+cd Frontend-Project-CityPulse
 npm install
 npm run dev          # http://localhost:3000
 ```
 
-Production:
+For a local production build:
 
 ```powershell
 npm run build
 npm run start
 ```
 
-Optional environment variables (none required) are documented in [`.env.example`](.env.example). Never place secret keys in `NEXT_PUBLIC_*` variables.
+No environment variables are required. The two optional ones are in [`.env.example`](.env.example), and neither is a secret. Never put a private key in a `NEXT_PUBLIC_*` variable; those values end up in the browser bundle.
 
-## Deployment (GitHub Pages)
+### Commands
 
-CityPulse is a static export on GitHub Pages. No Next.js server runs there.
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Development server on port 3000 |
+| `npm run build` / `npm run start` | Production build and local server |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | ESLint |
+| `npm test` | Vitest unit and component tests |
+| `npm run test:e2e` | Playwright suite (starts or reuses `localhost:3000`) |
+| `npm run check` | Typecheck, lint and unit tests together |
+| `npm run qa:axe` | Standalone axe audit over 15 routes (server running) |
+| `npm run qa:screens` | Desktop and mobile screenshot sweep |
+| `npm run qa:perf` | Paint and resource metrics |
+| `npm run qa:live` | Live provider smoke check |
 
-- **Workflow:** `.github/workflows/deploy.yml` runs on every push to `main` and on manual dispatch: `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run build` (with `GITHUB_PAGES=true`) → `node scripts/verify-static-export.mjs` → upload `out/` → deploy to the `github-pages` environment.
-- **Base path:** `GITHUB_PAGES=true` turns on `output: "export"`, `trailingSlash: true`, `basePath: "/Frontend-Project-CityPulse"`, `images.unoptimized`, and inlines the flag into client bundles. Local `npm run dev` / `npm run build` keep the site at the domain root.
-- **Routes:** every route is exported as `<route>/index.html`; the six transit detail pages are generated from `generateStaticParams`. Unknown paths return the exported `404.html`.
-- **PWA:** `manifest.webmanifest`, icons, `sw.js` registration and `offline.html` all use the base path. The service worker derives its scope from its own registration URL, caches only shell/static assets (never API responses), and drops old `citypulse-shell-*` caches on activation.
-- **SEO:** `robots.txt`, `sitemap.xml`, canonical and Open Graph URLs are generated with the production origin + base path.
-- **Hosting limits:** GitHub Pages cannot run Route Handlers, Server Actions, request-time SSR, middleware, redirects, or the `headers()` block in `next.config.ts`; those security headers apply only to the local `next start` server. Client-side providers (Open-Meteo, Overpass/Nominatim, Photon, basemaps) work as on any static host when the providers are reachable.
-- **Verified deployment:** workflow run [50869578016](https://github.com/Aliahasan399/Frontend-Project-CityPulse/actions/runs/50869578016) — build and deploy jobs succeeded; Pages source `build_type: workflow`, HTTPS enforced. Post-deploy browser check of the live site (15 routes, MapLibre, live providers, PWA/offline, IndexedDB, 404, mobile) is recorded in [`docs/public-site-verification.json`](docs/public-site-verification.json).
+## Testing
 
-Reproduce the Pages build locally:
+The last full local run on the production build passed:
+
+- TypeScript: 0 errors.
+- ESLint: 0 errors, 0 warnings.
+- Vitest: 11 files, 69 tests.
+- Playwright: 47 tests (smoke, workflows, mobile at 390×844, accessibility and keyboard). The suite runs in Chromium via the Chrome channel.
+- Standalone axe audit: 15 of 15 routes clean for the WCAG 2.0 A/AA, 2.1 AA and 2.2 AA tags, with MapLibre's third-party attribution and logo controls excluded.
+
+The GitHub Pages build is checked by `scripts/verify-static-export.mjs` in CI: it confirms every route HTML file exists, all local asset references carry the project base path, and the manifest, service worker, robots file and sitemap point at the right place. After deploying, I ran `scripts/verify-static-browser.mjs` against the live URL. All 15 routes returned 200 with no console errors and no horizontal overflow; MapLibre rendered with OpenFreeMap tiles; weather, air quality, nearby pharmacies and Photon search returned data; the service worker registered at the project scope; and the offline fallback, IndexedDB persistence, custom 404 and mobile layout checks passed. The raw output is in [`docs/public-site-verification.json`](docs/public-site-verification.json).
+
+Details and limits: [`docs/TESTING.md`](docs/TESTING.md).
+
+## Performance and accessibility
+
+On the local production build in desktop Chromium, across the dashboard, explore, journeys, environment and analytics pages, paint metrics were TTFB 8 to 11 ms, FCP 192 to 392 ms, LCP 392 to 872 ms and CLS 0 to 0.051. Under Lighthouse's simulated mobile throttling the dashboard scored 69 for Performance, and the journey planner scored 98 on desktop. Accessibility, Best Practices and SEO scored 100 on the reported runs. These are local lab measurements, not a public Lighthouse audit of the GitHub Pages site.
+
+One cold desktop visit to the live site measured TTFB around 118 ms, load around 677 ms, LCP around 1.34 s and CLS 0, transferring about 572 KB. That is a single sample and is recorded only as such.
+
+The main performance cost is MapLibre starting up on a throttled phone, especially on the Explore map. On desktop the pages paint quickly; on slow mobile the map's style, tiles and worker take several seconds. Deferring the map behind a tap on low-end devices is the next thing I would try.
+
+Accessibility work included fixing low-contrast muted text, definition-list markup, scrollable regions and dialog focus return. Automated scans ran in the dark theme at desktop width; light-theme and mobile axe runs, Firefox/Safari and screen-reader testing have not been done. Reports: [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md), [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md).
+
+## Privacy and security
+
+There are no accounts, cookies, analytics scripts or server-side storage. Saved places, journeys, favourites, dismissed alerts and private incident reports (with an optional photo up to 1.5 MB) stay in IndexedDB in your browser; preferences are a single localStorage key. Everything can be exported as JSON or deleted from Settings or My City.
+
+External JSON is validated with Zod before it reaches the UI, external links are checked and opened with `noopener noreferrer`, and React's default escaping is relied on. The security headers in `next.config.ts` apply to the local Next.js server; GitHub Pages does not send custom response headers. A private incident report is a note on your device. It is not sent to the city or to anyone else.
+
+## Deployment
+
+The live site is a static export of the Next.js app, deployed to GitHub Pages by `.github/workflows/deploy.yml`. Every push to `main` runs typecheck, lint, the 69 unit tests, the Pages build and the export verification, then uploads `out/` and deploys it to the `github-pages` environment. The deploy job is the only one with `pages: write` and `id-token: write`.
+
+Two things were tricky here. GitHub Pages serves a project site under `/Frontend-Project-CityPulse/`, so the production build enables `basePath` and `trailingSlash` from a single flag in `src/lib/deployment.ts`, while local development stays at the site root. The service worker registers under that same project scope, deriving its cache paths from `self.registration.scope`, so the offline shell works in the subfolder without hard-coding it. The base path is needed for every route to load; the service-worker scope only affects offline behaviour.
+
+GitHub Pages cannot run a Next.js server: no Route Handlers, Server Actions, request-time SSR, middleware or redirects. Client-side provider calls work because the browser talks to the providers directly. The workflow run and post-deploy checks are linked from [`docs/PORTFOLIO_REPORT.md`](docs/PORTFOLIO_REPORT.md).
+
+To reproduce the Pages build locally:
 
 ```powershell
 $env:GITHUB_PAGES = "true"
 npm run build
-node scripts/verify-static-export.mjs      # checks routes, prefixed assets, manifest, service worker, SEO
-node scripts/serve-static.mjs 4321         # mounts out/ at http://localhost:4321/Frontend-Project-CityPulse/
+node scripts/verify-static-export.mjs
+node scripts/serve-static.mjs 4321      # serves out/ at /Frontend-Project-CityPulse/
 node scripts/verify-static-browser.mjs http://localhost:4321/Frontend-Project-CityPulse/
 ```
 
-Verification evidence: [`docs/static-export-verification.json`](docs/static-export-verification.json).
+## Limitations
 
-## Testing
+- Traffic, public transport routes, schedules and tracking, journey routing and city alerts are demonstration data. Timetables, fares and headways are illustrative.
+- The journey planner uses a small curated network and fixed speeds, fares and emission factors, and plans forward from a departure time only.
+- Air quality is modelled grid data, not a physical monitoring station.
+- Open-Meteo's free tier is non-commercial. Overpass, Nominatim and Photon are shared public services that can be slow or unavailable; the app handles that with error states and retry.
+- The interface is in English and Bangla, but dataset names, proper nouns and provenance metadata remain in English.
+- Only Dhaka is configured; other cities in the picker are disabled.
+- Offline caching was verified for the cached home page, the offline fallback and recovery when back online. Full offline navigation across every route is not automated end to end.
 
-```powershell
-npm run typecheck    # tsc --noEmit — passed
-npm run lint         # ESLint — passed (0 errors, 0 warnings)
-npm test             # Vitest — 11 files, 69 tests passed
-npm run build        # production build — 23 routes generated
-npm run test:e2e     # Playwright — 47 tests passed (Chrome channel; starts/reuses server on :3000)
-```
+## What I would do next
 
-QA helper scripts (run while production server is running on `http://localhost:3000`):
-
-```powershell
-npm run qa:screens   # 15 desktop + 6 mobile screenshots and console/overflow sweep
-npm run qa:perf      # desktop + throttled mobile paint/resource metrics
-npm run qa:axe       # standalone axe audit over 15 routes
-npm run qa:live      # real provider smoke: weather, air quality, Overpass nearby
-```
-
-Test evidence: [`docs/TESTING.md`](docs/TESTING.md). Latest full run: **69 unit/component tests**, **47 Playwright tests** (smoke/workflows/mobile/accessibility), 15-page axe scan clean.
-
-## Data providers and transparency
-
-| Dataset | Provider | Status | Notes |
-| --- | --- | --- | --- |
-| Weather | Open-Meteo Forecast API | **Live** | CC BY 4.0, free non-commercial; model output; no key. |
-| Air quality | Open-Meteo Air Quality API (CAMS) | **Live** | Modeled grid point interpolated to a coordinate — not a physical roadside station. |
-| Nearby services | OpenStreetMap via Overpass API; bounded Nominatim fallback | **Live on demand** | One category per explicit search, cached 5 min; ODbL. Fallback appears only if Overpass fails and keeps its own attribution. |
-| Address search | Photon (Komoot/OSM) | **Live on explicit submit** | No autocomplete keystroke requests; constrained to Greater Dhaka. |
-| Basemaps | OpenFreeMap Liberty; CARTO Dark Matter/Voyager | **Live tiles** | Attribution always visible; no OSM tile hot-linking. |
-| Traffic, transit, journey routing, demo air stations, demo weather scenario, demo nearby set, demo alerts | CityPulse demo fixtures | **Simulated** | Authored datasets; only shown in Demonstration Mode and marked `simulated`. |
-| Dhaka gazetteer | CityPulse curated | **Historical/static** | Approximate reference coordinates. |
-
-Why some feeds are missing: no documented, browser-accessible, CORS-enabled public APIs were verified for Dhaka traffic speed, bus/metro vehicle tracking, incident alerts, or real-time routing; DMTCL/BRTA/DTCA/DoE do not publish usable open JSON/GTFS feeds as of 2026-12-19. Instead of scraping, reverse-engineering private endpoints, or faking live data, CityPulse provides labelled demo data and explicit unavailable states. Full research: [`docs/DATA_FEASIBILITY.md`](docs/DATA_FEASIBILITY.md). In-app directory: [`/sources`](src/app/sources/page.tsx).
-
-## Privacy and security
-
-- **No accounts, no cookies, no analytics/tracking, no backend.**
-- On-device only: IndexedDB database `citypulse-local` (saved places, saved journeys + notes, favorites, dismissed alerts, private incident reports + optional photo ≤1.5 MB) and a single localStorage preferences key `citypulse-preferences`.
-- Export all local data as JSON, or delete everything from Settings / My City.
-- External JSON is validated with Zod; external links validated to http/https; `rel="noopener noreferrer"`; React escaping by default; security headers set in `next.config.ts` apply to the local Next.js server — GitHub Pages does not apply custom response headers.
-- Privacy notes and data-mode labels are shown in the UI; demo data is never merged silently into live readings.
-
-## Performance and accessibility (summary)
-
-- **Playwright paint metrics (desktop Chromium, fresh context):** TTFB 8–11 ms, FCP 192–392 ms, LCP 392–872 ms, CLS 0–0.051 across dashboard, explore, journeys, environment, analytics.
-- **Mobile-throttled (4× CPU, ~1.6 Mbps):** dashboard LCP 3.1 s; Explore LCP 7.0 s due to MapLibre/style/tiles boot — documented limitation.
-- **Lighthouse:** `/` mobile simulated 69 Performance / 100 Accessibility / 100 Best Practices / 100 SEO; `/journeys` desktop 98 / 100 / 100 / 100. Accessibility, Best Practices, and SEO are 100 on all clean runs.
-- **Axe:** 15/15 routes clean for WCAG 2 A/AA + 2.1 AA + 2.2 AA (serious/critical), with map attribution/logo controls excluded; keyboard test passes for skip link, `Ctrl+K`, Escape, and focus return.
-- Reports: [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md), [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md), raw files in `docs/lighthouse-*.json`, `docs/performance-metrics.json`, `docs/accessibility-axe-raw.json`.
-
-## Known limitations
-
-- Traffic, transit, journey planner, and city alerts are demonstration-only; timetables/fares/headways are illustrative, not official.
-- Journey planner uses a small curated network, fixed speeds/fares/emission factors, and forward departure-time planning only (no arrive-by).
-- Open-Meteo free tier is for non-commercial use; commercial deployment needs a paid plan and terms review. Air quality is modeled grid data.
-- Overpass/Nominatim/Photon are shared public services; rate limits/outages happen. Nearby live queries were observed failing earlier on 2026-12-21 and working later the same day; both success and failure states are handled.
-- Interface is English/Bangla; dataset names, proper nouns, and provenance metadata remain in English.
-- Automated accessibility scans ran on default dark theme at desktop width; mobile workflows and 390px screenshots/overflow checks were separate. Firefox, Safari, and screen-reader testing were not executed.
-- Offline shell caching is implemented and the offline fallback was browser-verified on the static export (cached home works offline, uncached nested routes show `offline.html`, reloading online restores the page); full offline navigation across every route is not automated end-to-end.
-- GitHub Pages serves static files only: no Next.js runtime, no request-time SSR, and no `headers()`/redirects. Lighthouse numbers in the performance report were measured on the local production build, not on the public site.
-- Only Dhaka is configured; other cities are shown disabled in the city picker.
-
-## Future development
-
-- Run Lighthouse CI against the public GitHub Pages URL; move to a server host only if runtime SSR, redirects, or custom headers become a requirement.
-- Integrate official GTFS/GTFS-Realtime if DMTCL/BRTA publish documented feeds; add a GTFS adapter behind the existing `TransitProvider` shape.
-- Add light-theme and mobile axe scans, Firefox/WebKit Playwright projects, and screen-reader scripts.
-- Defer or static-preview the dashboard map on slow devices to improve Lighthouse Performance on map-heavy routes.
-- Expand Bangla copy for dataset proper nouns if official Bangla names are published; add additional cities once datasets are configured.
+- Run Lighthouse CI against the public URL, and defer the dashboard map on slow devices.
+- Add official GTFS/GTFS-Realtime adapters if DMTCL or BRTA publish documented feeds.
+- Extend axe scans to the light theme and mobile widths, and add Firefox and WebKit to the Playwright projects.
+- Add more cities once their datasets are configured.
 
 ## Documentation
 
-- [`docs/PORTFOLIO_REPORT.md`](docs/PORTFOLIO_REPORT.md) — final A–K engineering report
-- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — rendering, data, state, map, PWA, i18n
-- [`docs/TESTING.md`](docs/TESTING.md) — test strategy and exact results
-- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md) — measurements and optimizations
-- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md) — axe/keyboard results, fixes, limits
-- [`docs/DATA_FEASIBILITY.md`](docs/DATA_FEASIBILITY.md) — provider research, terms, honest boundaries
-- [`docs/TECH_STACK_DECISIONS.md`](docs/TECH_STACK_DECISIONS.md) — versions and rationale
-- [`docs/DESIGN_DIRECTION.md`](docs/DESIGN_DIRECTION.md) — visual identity, tokens, layout, motion
-- [`docs/live-smoke-result.json`](docs/live-smoke-result.json) — real provider browser check
-- [`docs/static-export-verification.json`](docs/static-export-verification.json) — GitHub Pages static export browser verification
+- [`docs/PORTFOLIO_REPORT.md`](docs/PORTFOLIO_REPORT.md): full engineering report, including the deployment record
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md): rendering, data flow, state ownership, map and PWA
+- [`docs/TESTING.md`](docs/TESTING.md): test approach and exact results
+- [`docs/PERFORMANCE_REPORT.md`](docs/PERFORMANCE_REPORT.md): measurements and optimisations
+- [`docs/ACCESSIBILITY_REPORT.md`](docs/ACCESSIBILITY_REPORT.md): axe and keyboard results, fixes and limits
+- [`docs/DATA_FEASIBILITY.md`](docs/DATA_FEASIBILITY.md): provider research and usage terms
+- [`docs/TECH_STACK_DECISIONS.md`](docs/TECH_STACK_DECISIONS.md): versions and rationale
+- [`docs/DESIGN_DIRECTION.md`](docs/DESIGN_DIRECTION.md): visual identity, tokens, layout, motion
 
 ## License
 
-Code and authored fixtures: [MIT](LICENSE). Third-party data, tiles, fonts, and libraries retain their own licences and attribution (Open-Meteo data CC BY 4.0; © OpenStreetMap contributors ODbL 1.0; OpenFreeMap; CARTO; Noto Sans Bengali; Lucide ISC; etc.).
+Code and authored fixtures are under the [MIT license](LICENSE). Third-party data, tiles, fonts and libraries keep their own licences and attribution: Open-Meteo data is CC BY 4.0, OpenStreetMap data is © OpenStreetMap contributors under ODbL 1.0, and OpenFreeMap, CARTO, Noto Sans Bengali and Lucide each have their own terms.
