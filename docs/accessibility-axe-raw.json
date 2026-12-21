@@ -1,0 +1,65 @@
+{
+  "summary": [],
+  "report": [
+    {
+      "path": "/",
+      "violations": []
+    },
+    {
+      "path": "/explore",
+      "violations": []
+    },
+    {
+      "path": "/journeys",
+      "violations": []
+    },
+    {
+      "path": "/transit",
+      "violations": []
+    },
+    {
+      "path": "/transit/metro-m6",
+      "violations": []
+    },
+    {
+      "path": "/traffic",
+      "violations": []
+    },
+    {
+      "path": "/environment",
+      "violations": []
+    },
+    {
+      "path": "/weather",
+      "violations": []
+    },
+    {
+      "path": "/alerts",
+      "violations": []
+    },
+    {
+      "path": "/nearby",
+      "violations": []
+    },
+    {
+      "path": "/analytics",
+      "violations": []
+    },
+    {
+      "path": "/my-city",
+      "violations": []
+    },
+    {
+      "path": "/settings",
+      "violations": []
+    },
+    {
+      "path": "/sources",
+      "violations": []
+    },
+    {
+      "path": "/about",
+      "violations": []
+    }
+  ]
+}

@@ -8,7 +8,7 @@ Verified on 2026-12-19 against live endpoints, public documentation, and provide
 | --- | --- | --- | --- |
 | Weather + forecast | Open-Meteo (ECMWF/ICON/GFS model blend) | Yes — HTTPS, CORS `*`, no key | **Live integration** |
 | Air quality | Open-Meteo Air Quality (CAMS European/Global ensemble) | Yes — HTTPS, CORS `*`, no key | **Live integration** (modeled grid point, not a physical station) |
-| Nearby public services | OpenStreetMap via Overpass API (`overpass-api.de`) | Yes — GET + CORS `*`; a descriptive User-Agent is required | **On-demand live query** for selected categories around a point |
+| Nearby public services | OpenStreetMap via Overpass API (`overpass-api.de`), with bounded Nominatim structured search as a fallback | Overpass is CORS-enabled but can return 502/406 when busy; browser-side Nominatim returns CORS `*` on explicit requests | **On-demand live query** for the selected category around a point, with honest fallback attribution and error state |
 | Basemap tiles | OpenFreeMap Liberty; CARTO Dark Matter / Voyager | Yes — style JSON with CORS `*` | **Live map tiles** with attribution |
 | Geocoding | OpenStreetMap Nominatim; Photon (Komoot) | CORS is open, but public Nominatim forbids autocomplete and asks for heavy caching and low volume | **Not used as an autocomplete service.** The app ships a curated Dhaka gazetteer. External place links open OpenStreetMap. |
 | Traffic conditions | No public documented API found from DTCA / RHD / BRTA | No | **Demonstration dataset**, labelled `simulated` |
@@ -42,6 +42,8 @@ Verified on 2026-12-19 against live endpoints, public documentation, and provide
 - **Usage:** only on explicit user action ("Find nearby"), one category at a time, capped result count, cached by TanStack Query. No background polling.
 - **Data licence:** © OpenStreetMap contributors, ODbL 1.0. Name and category come from OSM tags; no phone numbers, opening hours, or emergency details are invented. Missing names are shown as "Unnamed place".
 - **Limitations:** completeness varies by neighbourhood; results are a snapshot at the OSM base timestamp, shown in the UI. No live operational status.
+- **Fallback when Overpass is unavailable:** during live browser verification on 2026-12-21 the public Overpass endpoint returned 502/406 while its mirrors returned OSM3S runtime errors. For that case, and only after an explicit "Find nearby" action, the provider retries the same structured category search through the public **Nominatim** search endpoint with a bounded `viewbox` (no autocomplete, no keystroke requests, one category at a time, results filtered again to the chosen radius). The response is validated with Zod, labelled `OpenStreetMap contributors via Nominatim (bounded fallback search)` in the source metadata, and the UI shows the fallback attribution. If both services fail, the page shows an error with retry — never demo data.
+- **Nominatim policy:** public Nominatim asks for a valid identifying Referer (the browser sends its origin), at most one request per second, caching, and no autocomplete or bulk use. CityPulse satisfies those by sending one request per button press, caching for 5 minutes, and never using Nominatim for suggestions. Search suggestions use the curated gazetteer and Photon on explicit submit.
 
 ## 4. Map basemaps
 

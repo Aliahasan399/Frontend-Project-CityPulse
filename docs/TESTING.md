@@ -1,0 +1,90 @@
+# CityPulse — Testing Report
+
+Verified on 2026-12-21 on Windows (PowerShell 5.1, Node 26.5.0, npm 11.17.0, Google Chrome via Playwright channel `chrome`) against the production build served by `next start`.
+
+## Commands and results
+
+| Gate | Command | Result |
+| --- | --- | --- |
+| TypeScript strict check | `npm run typecheck` | **Passed** — 0 errors |
+| ESLint (Next core-web-vitals + TypeScript presets) | `npm run lint` | **Passed** — 0 errors, 0 warnings |
+| Unit + component tests | `npm test` | **Passed** — 11 files, 69 tests (final run below) |
+| Production build | `npm run build` | **Passed** — compiled, typechecked, 23 static/SSG routes generated |
+| Playwright smoke + workflows + mobile | `npx playwright test e2e/smoke.spec.ts e2e/workflows.spec.ts e2e/mobile.spec.ts` | **31 passed** (2.9 min) |
+| Playwright axe + keyboard | `npx playwright test e2e/accessibility.spec.ts --project=desktop-chrome` | **16 passed** (1.6 min) |
+| Standalone axe script | `node scripts/axe-audit.mjs` | **15/15 pages clean** for WCAG 2 A/AA + 2.1 AA + 2.2 AA (map attribution/logo excluded, see report) |
+| Real provider live smoke | `node scripts/live-smoke.mjs` | **Passed** — Open-Meteo weather, Open-Meteo air quality, and Overpass nearby responded in the browser with 0 console errors |
+
+> Note: the full unit run was re-executed after adding three Nominatim fallback tests; the count is 11 files / 69 tests. Screenshot capture (`node scripts/capture-screens.mjs`) visited 15 desktop routes + 6 mobile routes: **0 console errors, 0 horizontal overflow, 0 non-200 responses**.
+
+## Unit and component tests (`tests/`)
+
+| File | Coverage |
+| --- | --- |
+| `tests/unit/traffic.test.ts` | Severity thresholds, speed/congestion math, clamped hours, reading travel-time penalties, citywide averages, peak windows, hour labels |
+| `tests/unit/air-quality.test.ts` | US AQI band boundaries, null handling, gauge clamp, deterministic 168-hour demo series, pollutant availability |
+| `tests/unit/routing.test.ts` | Clock rollover, multimodal options, M6 direct trip, arrival consistency, travel-mode filtering, preference ranking, bus-only path, step-free candidate, peak-hour penalties, invalid inputs |
+| `tests/unit/providers.test.ts` | Open-Meteo weather & air-quality normalization, Overpass query builder/normalizer, Nominatim bounded URL/normalizer/radius filter, malformed payload validation errors |
+| `tests/unit/export.test.ts` | CSV escaping/BOM/CRLF, summary stats, JSON/CSV/Markdown export content, slug safety |
+| `tests/unit/format.test.ts` | Temperature/distance conversion, Dhaka timezone parsing, relative time, coordinate/currency formatting, haversine/interpolation/validation |
+| `tests/unit/weather.test.ts` | WMO code mapping, wind sectors, deterministic 24 h + 7-day demo forecast, rain/visibility/heat travel considerations |
+| `tests/unit/theme.test.ts` | Explicit/system theme resolution, document attributes, bootstrap script contents |
+| `tests/unit/demo-data.test.ts` | Alert IDs/times, route/stop integrity, categories, source metadata completeness, gazetteer search, mode-aware search index |
+| `tests/unit/store.test.ts` | Defaults, preference setters, layer toggling, dashboard reorder and "keep one visible" guard, recent item caps, commute config reset |
+| `tests/components/ui.test.tsx` | DataModeSwitch, SegmentedControl radiogroup behavior, Switch semantics/labels, EmptyState, ErrorState retry alert, Panel landmark labels |
+
+Run a single file with `npx vitest run tests/unit/routing.test.ts`.
+
+## End-to-end tests (`e2e/`)
+
+### Smoke (`smoke.spec.ts`, 17 desktop tests)
+
+Every route (`/`, `/explore`, `/journeys`, `/transit`, `/transit/metro-m6`, `/traffic`, `/environment`, `/weather`, `/alerts`, `/nearby`, `/analytics`, `/my-city`, `/settings`, `/sources`, `/about`) returns 200, renders an `<h1>`, produces **no console errors / page errors**, and has **no horizontal overflow at 1440px**. Also verifies the 404 page links home, and that `/manifest.webmanifest` and `/offline.html` are served.
+
+### Workflows (`workflows.spec.ts`, 11 desktop tests)
+
+1. Dashboard: hide Weather widget, confirm it disappears, reload and confirm persistence, reset layout, widget returns.
+2. Theme + language: switch to light + Bangla, confirm `data-theme`/`lang` and heading change, reload and confirm persistence, switch back.
+3. Global search: `Ctrl+K` style trigger → type "Shahbagh" → open result in Explore → map canvas visible → list view → filter list.
+4. Explore layers: toggle Bus routes on; switch to available data; demo layers disabled; traffic page shows unavailable state; CTA returns to demo and map loads.
+5. Journey planner: shared URL with Uttara North → Motijheel; choose Car option; save journey; open My City; write and persist a private journey note across reload.
+6. Alerts: bookmark an alert; submit a valid local incident report; confirm toast + list; reload and confirm IndexedDB persistence; delete.
+7. Environment: switch station to Farmgate, URL updates, heading and chart metric switch, analytics link present.
+8. Analytics: AQI 7-day view; download and parse CSV (168 rows + header), JSON (168 rows, demo provenance), Markdown summary; switch to traffic metric; table view.
+9. Live mode + mocked provider: Open-Meteo mock renders live weather (21°C, Live badge, attribution); then an HTTP 500 air-quality mock surfaces an error with retry and no fake numbers.
+10. Nearby: switch category to Pharmacies; select Apon Pharmacy; save place; directions link; Map/List toggle hides/shows map.
+11. Commute + local data deletion: set 3 days/week, save commute, reload confirms active; dashboard shows commute; Settings delete-all clears preferences and commute state.
+
+### Mobile (`mobile.spec.ts`, 3 tests on 390×844 Chrome with touch)
+
+- Bottom navigation has 5 items; More sheet lists sections and navigates to Air & environment.
+- Explore search suggestion opens details; list view selection opens a bottom sheet dialog; Escape closes.
+- Alerts filter area has no horizontal overflow; View details opens the bottom sheet; local report privacy copy is visible.
+
+### Accessibility (`accessibility.spec.ts`, 16 tests)
+
+- AxeBuilder (`wcag2a`, `wcag2aa`, `wcag21a`, `wcag21aa`, `wcag22aa`) on 15 routes: zero serious or critical violations. MapLibre's attribution/logo controls are excluded because their markup/styling is third-party; see `docs/ACCESSIBILITY_REPORT.md`.
+- Keyboard test: skip link receives first Tab and focuses `#main-content`; `Control+K` opens search with focus in the searchbox; Escape closes; Customize dialog closes on Escape and returns focus to the trigger.
+
+## Real-provider verification
+
+`scripts/live-smoke.mjs` switched a fresh browser context to available data and loaded real pages with **no request mocking**:
+
+- `/weather` → 19°C, Live badge, Open-Meteo attribution, no error.
+- `/environment` → US AQI 160 on the "Dhaka" modeled grid point, no error, model-grid-point note visible.
+- `/nearby` → Pharmacies within 3 km of Shahbagh, 30 places via Overpass (OSM snapshot 19:36, retrieved 19:39), no error.
+
+Saved to `docs/live-smoke-result.json`. Values are point-in-time. Earlier on 2026-12-21, Overpass public endpoints returned 502/406 and OSM3S errors; the provider now retries via bounded Nominatim structured search and shows a fallback attribution. Unit tests cover the fallback normalizer; the live run happened to succeed on Overpass before the fallback was needed.
+
+## Browser views tested
+
+- Desktop Chrome, 1440×900 (Playwright E2E + screenshots)
+- Mobile Chrome, 390×844, DPR 2, touch enabled (Playwright E2E + screenshots)
+- Responsive screenshot sweep also checked 15 desktop routes and 6 mobile routes for overflow; max overflow measured = 0px.
+
+## Not covered / limits
+
+- Firefox and Safari/WebKit were not run in this environment (no installed WebKit/Firefox Playwright engines); index.css and APIs use standards supported by current Chromium, but cross-engine testing remains a gap.
+- Lighthouse was run separately (see `PERFORMANCE_REPORT.md`); Lighthouse results vary with CPU and shared-server conditions and are not used as a pass/fail gate.
+- Real API rate-limit and outage behavior is handled through error states and unit-tested adapters; not every provider outage mode can be reproduced on demand.
+- Service-worker offline navigation was verified by code inspection and asset route checks, not with a full offline E2E scenario.

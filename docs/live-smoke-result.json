@@ -1,0 +1,30 @@
+{
+  "verifiedAt": "2026-12-21T19:39:00+06:00",
+  "baseUrl": "http://localhost:3000",
+  "browser": "Google Chrome (system channel) via Playwright, 1440x900",
+  "mode": "Available data (live)",
+  "results": {
+    "weather": {
+      "temperatureShown": "19°C",
+      "liveBadgeVisible": true,
+      "openMeteoAttributionVisible": true,
+      "errorStateVisible": false
+    },
+    "airQuality": {
+      "usAqiShown": "160",
+      "stationShown": "Dhaka",
+      "errorStateVisible": false,
+      "modelGridPointNoteVisible": true
+    },
+    "nearby": {
+      "category": "Pharmacies",
+      "radiusMeters": 3000,
+      "center": "Shahbagh, Dhaka",
+      "placesReturned": 30,
+      "sourceNote": "OpenStreetMap data via Overpass · OSM snapshot 21 Dec, 19:36 · retrieved 19:39. Completeness varies by neighbourhood.",
+      "errorStateVisible": false
+    }
+  },
+  "consoleErrors": [],
+  "note": "Values are a point-in-time live reading from the configured public providers; they will change. Earlier on the same day, Overpass returned 502/406 and the bounded Nominatim fallback path was added and unit-tested; by this run Overpass was available again."
+}
