@@ -11,7 +11,7 @@ Recorded: 2026-12-19. Versions were checked against the npm registry on that dat
 | TypeScript | 5.9.3 | `eslint-config-next@16.5.3` declares `typescript >=4.8.4 <6.1.0`, so TypeScript 7 would break the lint toolchain. Strict mode is enabled. |
 | Node.js | 26.5.0 (local) / `>=20.9.0` engine | Satisfies Next 16's minimum. |
 
-The app has **no Route Handlers, API routes, database server, or auth service**. Pages that need browser APIs are Client Components. `next.config.ts` sets security headers only. The selected architecture is a standard Next.js server deployment (SSR shell + client interactivity), not a static export, so server rendering remains available for route metadata and shells.
+The app has **no Route Handlers, API routes, database server, or auth service**. Pages that need browser APIs are Client Components. `next.config.ts` sets security headers for the local Next.js server. GitHub Pages hosting uses the same App Router code as a **static export** (`output: "export"` with `GITHUB_PAGES=true`, `trailingSlash: true`, and `basePath: "/Frontend-Project-CityPulse"`), so route metadata and shells are prerendered at build time; local `npm run dev` / `npm run build` + `npm run start` still use the standard Next.js server.
 
 ## Styling and components
 

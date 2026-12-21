@@ -87,4 +87,28 @@ Saved to `docs/live-smoke-result.json`. Values are point-in-time. Earlier on 202
 - Firefox and Safari/WebKit were not run in this environment (no installed WebKit/Firefox Playwright engines); index.css and APIs use standards supported by current Chromium, but cross-engine testing remains a gap.
 - Lighthouse was run separately (see `PERFORMANCE_REPORT.md`); Lighthouse results vary with CPU and shared-server conditions and are not used as a pass/fail gate.
 - Real API rate-limit and outage behavior is handled through error states and unit-tested adapters; not every provider outage mode can be reproduced on demand.
-- Service-worker offline navigation was verified by code inspection and asset route checks, not with a full offline E2E scenario.
+- Service-worker offline navigation across every route is not automated end-to-end; the static-export browser check (below) covers cached home, offline fallback, cache-version cleanup, and recovery when online.
+
+## GitHub Pages static export verification (2026-12-22)
+
+The production Pages build (`GITHUB_PAGES=true npm run build`) was verified before publishing, both as files and in a real browser:
+
+| Check | Command / script | Result |
+| --- | --- | --- |
+| TypeScript, ESLint, unit tests | `npm run typecheck`, `npm run lint`, `npm test` | Passed — 0 errors, 11 files / 69 tests |
+| Pages build | `GITHUB_PAGES=true npm run build` | Passed — static export, 22 HTML files in `out/` (15 routes, 6 transit details, 404) plus `offline.html` |
+| Export integrity | `node scripts/verify-static-export.mjs` | Passed — prefixed `_next` assets, 1,067 local refs resolved, manifest start/scope/icons, client bundle registers the worker under `/Frontend-Project-CityPulse/`, robots + sitemap use the production URL, per-route canonicals |
+| Browser on the static export | `node scripts/serve-static.mjs 4321` + `node scripts/verify-static-browser.mjs http://localhost:4321/Frontend-Project-CityPulse/` | Passed — see below; raw result in `docs/static-export-verification.json` |
+| Local Next server after changes | `npm run build` + `next start` (root path) | Passed — 15 routes HTTP 200, 0 console errors, 0 overflow, security headers present, assets at `/` (no prefix) |
+
+Browser results on the static export mounted at the project sub-path:
+
+- **Routes:** 15/15 returned 200 with the expected `<h1>`, zero console/page errors, and 0px horizontal overflow.
+- **MapLibre:** `.maplibregl-canvas` present with OpenFreeMap attribution; style and tile requests to `tiles.openfreemap.org` succeeded.
+- **Live providers:** Open-Meteo weather 17°C; Open-Meteo air quality US AQI 160 (modeled grid point); Photon search for "Dhanmondi" returned 5 results; nearby pharmacies returned 30 via Overpass on one run and 12 via the bounded Nominatim fallback on another when Overpass returned 502 (handled, no app console errors).
+- **PWA:** manifest 200 with `start_url`/`scope` `/Frontend-Project-CityPulse/`, icons 200; worker active at `http://localhost:4321/Frontend-Project-CityPulse/` scope; an old `citypulse-shell-v1` cache was removed when the worker re-registered; offline home still rendered, an uncached nested route showed `Offline · CityPulse`, and the real page returned when back online.
+- **Local-first:** light/dark + Bangla preference persisted across reload (`html[lang=bn]`, `citypulse-preferences`); a bookmarked alert remained bookmarked after reload in IndexedDB (`citypulse-local`).
+- **404:** unknown path returned HTTP 404 with the custom heading and a home link to `/Frontend-Project-CityPulse/`.
+- **Mobile:** 390×844 home, explore, journeys, alerts — 0px overflow.
+
+Note on `scripts/serve-static.mjs`: GitHub Pages flattens RSC prefetch payload paths such as `/explore/__next.explore.__PAGE__.txt` while Next writes them as nested folders; the local static server resolves both shapes so prefetch behaviour can be observed without 404 noise.

@@ -6,7 +6,7 @@
 
 It brings weather, air quality, public-transport reference, traffic analysis, journey comparison, alerts, nearby services, analytics, and private saved data into one coherent city companion. Every number tells you where it came from and whether it is **live**, **delayed**, **historical**, or **simulated**.
 
-> **Live demo:** not deployed yet. This repository was built and verified locally against the production build (`next build` + `next start`). Deploying to Vercel or another Next.js host is a single step once authorized.
+> **Live site:** [https://aliahasan399.github.io/Frontend-Project-CityPulse/](https://aliahasan399.github.io/Frontend-Project-CityPulse/) — deployed to GitHub Pages by GitHub Actions (static export of the Next.js app under the project base path `/Frontend-Project-CityPulse/`). See [Deployment](#deployment-github-pages) for how it is built and what Pages does not support.
 
 ![CityPulse command center — dark theme](docs/screenshots/desktop-dashboard.png)
 
@@ -123,6 +123,29 @@ npm run start
 
 Optional environment variables (none required) are documented in [`.env.example`](.env.example). Never place secret keys in `NEXT_PUBLIC_*` variables.
 
+## Deployment (GitHub Pages)
+
+CityPulse is a static export on GitHub Pages. No Next.js server runs there.
+
+- **Workflow:** `.github/workflows/deploy.yml` runs on every push to `main` and on manual dispatch: `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run build` (with `GITHUB_PAGES=true`) → `node scripts/verify-static-export.mjs` → upload `out/` → deploy to the `github-pages` environment.
+- **Base path:** `GITHUB_PAGES=true` turns on `output: "export"`, `trailingSlash: true`, `basePath: "/Frontend-Project-CityPulse"`, `images.unoptimized`, and inlines the flag into client bundles. Local `npm run dev` / `npm run build` keep the site at the domain root.
+- **Routes:** every route is exported as `<route>/index.html`; the six transit detail pages are generated from `generateStaticParams`. Unknown paths return the exported `404.html`.
+- **PWA:** `manifest.webmanifest`, icons, `sw.js` registration and `offline.html` all use the base path. The service worker derives its scope from its own registration URL, caches only shell/static assets (never API responses), and drops old `citypulse-shell-*` caches on activation.
+- **SEO:** `robots.txt`, `sitemap.xml`, canonical and Open Graph URLs are generated with the production origin + base path.
+- **Hosting limits:** GitHub Pages cannot run Route Handlers, Server Actions, request-time SSR, middleware, redirects, or the `headers()` block in `next.config.ts`; those security headers apply only to the local `next start` server. Client-side providers (Open-Meteo, Overpass/Nominatim, Photon, basemaps) work as on any static host when the providers are reachable.
+
+Reproduce the Pages build locally:
+
+```powershell
+$env:GITHUB_PAGES = "true"
+npm run build
+node scripts/verify-static-export.mjs      # checks routes, prefixed assets, manifest, service worker, SEO
+node scripts/serve-static.mjs 4321         # mounts out/ at http://localhost:4321/Frontend-Project-CityPulse/
+node scripts/verify-static-browser.mjs http://localhost:4321/Frontend-Project-CityPulse/
+```
+
+Verification evidence: [`docs/static-export-verification.json`](docs/static-export-verification.json).
+
 ## Testing
 
 ```powershell
@@ -163,7 +186,7 @@ Why some feeds are missing: no documented, browser-accessible, CORS-enabled publ
 - **No accounts, no cookies, no analytics/tracking, no backend.**
 - On-device only: IndexedDB database `citypulse-local` (saved places, saved journeys + notes, favorites, dismissed alerts, private incident reports + optional photo ≤1.5 MB) and a single localStorage preferences key `citypulse-preferences`.
 - Export all local data as JSON, or delete everything from Settings / My City.
-- External JSON is validated with Zod; external links validated to http/https; `rel="noopener noreferrer"`; React escaping by default; security headers set in `next.config.ts`.
+- External JSON is validated with Zod; external links validated to http/https; `rel="noopener noreferrer"`; React escaping by default; security headers set in `next.config.ts` apply to the local Next.js server — GitHub Pages does not apply custom response headers.
 - Privacy notes and data-mode labels are shown in the UI; demo data is never merged silently into live readings.
 
 ## Performance and accessibility (summary)
@@ -182,12 +205,13 @@ Why some feeds are missing: no documented, browser-accessible, CORS-enabled publ
 - Overpass/Nominatim/Photon are shared public services; rate limits/outages happen. Nearby live queries were observed failing earlier on 2026-12-21 and working later the same day; both success and failure states are handled.
 - Interface is English/Bangla; dataset names, proper nouns, and provenance metadata remain in English.
 - Automated accessibility scans ran on default dark theme at desktop width; mobile workflows and 390px screenshots/overflow checks were separate. Firefox, Safari, and screen-reader testing were not executed.
-- Offline shell caching is implemented; full offline navigation was not automated end-to-end.
+- Offline shell caching is implemented and the offline fallback was browser-verified on the static export (cached home works offline, uncached nested routes show `offline.html`, reloading online restores the page); full offline navigation across every route is not automated end-to-end.
+- GitHub Pages serves static files only: no Next.js runtime, no request-time SSR, and no `headers()`/redirects. Lighthouse numbers in the performance report were measured on the local production build, not on the public site.
 - Only Dhaka is configured; other cities are shown disabled in the city picker.
 
 ## Future development
 
-- Deploy to Vercel (or another Next.js host) and add the live demo link + real Lighthouse CI runs.
+- Run Lighthouse CI against the public GitHub Pages URL; move to a server host only if runtime SSR, redirects, or custom headers become a requirement.
 - Integrate official GTFS/GTFS-Realtime if DMTCL/BRTA publish documented feeds; add a GTFS adapter behind the existing `TransitProvider` shape.
 - Add light-theme and mobile axe scans, Firefox/WebKit Playwright projects, and screen-reader scripts.
 - Defer or static-preview the dashboard map on slow devices to improve Lighthouse Performance on map-heavy routes.
@@ -204,6 +228,7 @@ Why some feeds are missing: no documented, browser-accessible, CORS-enabled publ
 - [`docs/TECH_STACK_DECISIONS.md`](docs/TECH_STACK_DECISIONS.md) — versions and rationale
 - [`docs/DESIGN_DIRECTION.md`](docs/DESIGN_DIRECTION.md) — visual identity, tokens, layout, motion
 - [`docs/live-smoke-result.json`](docs/live-smoke-result.json) — real provider browser check
+- [`docs/static-export-verification.json`](docs/static-export-verification.json) — GitHub Pages static export browser verification
 
 ## License
 

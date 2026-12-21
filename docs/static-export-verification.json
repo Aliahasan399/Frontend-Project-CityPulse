@@ -1,0 +1,217 @@
+{
+  "baseURL": "http://localhost:4321/Frontend-Project-CityPulse/",
+  "routes": [
+    {
+      "path": "/",
+      "status": 200,
+      "matched": true,
+      "text": "Good evening, Dhaka.",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "explore/",
+      "status": 200,
+      "matched": true,
+      "text": "Explore Dhaka",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "journeys/",
+      "status": 200,
+      "matched": true,
+      "text": "Journey planner",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "transit/",
+      "status": 200,
+      "matched": true,
+      "text": "Public transport",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "transit/metro-m6/",
+      "status": 200,
+      "matched": true,
+      "text": "MRT Line 6",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "traffic/",
+      "status": 200,
+      "matched": true,
+      "text": "Traffic intelligence",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "environment/",
+      "status": 200,
+      "matched": true,
+      "text": "Air & environment",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "weather/",
+      "status": 200,
+      "matched": true,
+      "text": "Weather & daily conditions",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "alerts/",
+      "status": 200,
+      "matched": true,
+      "text": "Incident & alert center",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "nearby/",
+      "status": 200,
+      "matched": true,
+      "text": "Nearby essential services",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "analytics/",
+      "status": 200,
+      "matched": true,
+      "text": "Analytics lab",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "my-city/",
+      "status": 200,
+      "matched": true,
+      "text": "My City",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "settings/",
+      "status": 200,
+      "matched": true,
+      "text": "Settings",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "sources/",
+      "status": 200,
+      "matched": true,
+      "text": "Data sources & transparency",
+      "overflow": 0,
+      "consoleErrors": []
+    },
+    {
+      "path": "about/",
+      "status": 200,
+      "matched": true,
+      "text": "About CityPulse",
+      "overflow": 0,
+      "consoleErrors": []
+    }
+  ],
+  "external": {
+    "weather": "17°C",
+    "aqi": "160",
+    "nearbyCount": 30,
+    "nearbyError": false,
+    "nearbySource": "OpenStreetMap data via Overpass · OSM snapshot 22 Dec, 00:13 · retrieved 00:14. Completeness varies by neighbourhood.",
+    "photonResult": {
+      "section": true,
+      "results": 5
+    },
+    "providerRequests": [
+      "https://api.open-meteo.com/v1/forecast?latitude=23.7465&longitude=90.3956&current=temperat",
+      "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=23.7465&longitude=90.3956&c",
+      "https://photon.komoot.io/api/?q=Dhanmondi&limit=6&lang=en&lat=23.7465&lon=90.3956",
+      "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A20%5D%3Bnwr%5B%2"
+    ],
+    "providerConsoleErrors": []
+  },
+  "sw": {
+    "manifest": "/Frontend-Project-CityPulse/manifest.webmanifest",
+    "controller": false,
+    "scope": "http://localhost:4321/Frontend-Project-CityPulse/",
+    "active": "activating",
+    "scriptURL": "http://localhost:4321/Frontend-Project-CityPulse/sw.js",
+    "manifestStatus": 200,
+    "manifestStart": "/Frontend-Project-CityPulse/",
+    "manifestScope": "/Frontend-Project-CityPulse/",
+    "iconStatus": 200,
+    "icon192Status": 200,
+    "cachesBefore": [
+      "citypulse-shell-v1",
+      "citypulse-shell-v2"
+    ],
+    "cacheUpdate": {
+      "active": "activated",
+      "keys": [
+        "citypulse-shell-v2"
+      ]
+    },
+    "pwaErrors": []
+  },
+  "offline": {
+    "offlineHome": {
+      "title": "Command center",
+      "h1": "Good evening, Dhaka."
+    },
+    "offlineOther": {
+      "title": "Offline · CityPulse",
+      "h1": "You're offline",
+      "link": "./"
+    },
+    "backOnline": {
+      "title": "Data sources & transparency · CityPulse",
+      "h1": "Data sources & transparency"
+    }
+  },
+  "notFound": {
+    "status": 404,
+    "heading": "This street doesn't appear on our map.",
+    "homeHref": "/Frontend-Project-CityPulse/"
+  },
+  "local": {
+    "afterClick": {
+      "lang": "bn",
+      "theme": "dark"
+    },
+    "theme": "dark",
+    "lang": "bn",
+    "prefs": [
+      "citypulse-preferences"
+    ],
+    "h1": "সেটিংস",
+    "bookmarked": true,
+    "alertState": 1,
+    "idbDatabases": [
+      "citypulse-local"
+    ],
+    "localErrors": []
+  },
+  "mobile": {
+    "/": 0,
+    "explore/": 0,
+    "journeys/": 0,
+    "alerts/": 0
+  },
+  "map": {
+    "canvas": true,
+    "attribution": "MapLibre | OpenFreeMap © OpenMapTiles Data from OpenStreetMap",
+    "tileRequestCount": 11,
+    "sampleTile": "https://tiles.openfreemap.org/styles/liberty",
+    "consoleErrors": []
+  }
+}

@@ -35,7 +35,7 @@ It solves the everyday problem of checking several disconnected sources for "wha
 - Real arrival-by journey planning, real fares/timetables, official accessibility audits.
 - User accounts/cloud sync, browser push notifications (no backend/push infrastructure).
 - Additional cities beyond Dhaka (architecture and selector are ready; data is not configured).
-- Deployed public URL: not deployed in this session; everything was verified on the local production build.
+- Public hosting: deployed to GitHub Pages as a static export at https://aliahasan399.github.io/Frontend-Project-CityPulse/ by `.github/workflows/deploy.yml`; local production builds are also verified (see section L).
 
 ## C. Architecture
 
@@ -96,7 +96,7 @@ Full details: `docs/TESTING.md`.
 
 - No accounts, cookies, analytics scripts, or server storage. External calls go directly from browser to Open-Meteo, Overpass, Nominatim, Photon, and basemap providers.
 - Local data: IndexedDB (`citypulse-local`: saved places, journeys + notes, reports + optional photo data URL ≤1.5 MB before read, favorites, dismissed alerts) and localStorage key `citypulse-preferences`. Export JSON or delete all from My City/Settings.
-- No secrets in client bundle; `.env.example` documents optional public variables only. External URLs are validated with `safeExternalUrl` (http/https) and opened with `noopener noreferrer`. React escapes rendered text; no `dangerouslySetInnerHTML` except the static theme bootstrap script constant. Security headers configured in `next.config.ts`. Zod validates all external JSON.
+- No secrets in client bundle; `.env.example` documents optional public variables only. External URLs are validated with `safeExternalUrl` (http/https) and opened with `noopener noreferrer`. React escapes rendered text; no `dangerouslySetInnerHTML` except the static theme bootstrap script constant. Security headers configured in `next.config.ts` apply to the local `next start` server only — GitHub Pages does not serve custom response headers, so production relies on HTTPS, static files, and client-side validation. Zod validates all external JSON.
 - Dependency audit at install: 0 vulnerabilities (`npm install` output reported `found 0 vulnerabilities` on 2026-12-19); final `npm audit` not re-run in this session.
 
 ## I. Remaining limitations
@@ -108,8 +108,8 @@ Full details: `docs/TESTING.md`.
 5. Bengali translation covers interface copy/guidance; proper nouns and dataset metadata stay English.
 6. Only dark-theme default, Chromium desktop + mobile were axe/E2E-scanned; Firefox/Safari, separate light-theme axe scan, and screen-reader testing were not run.
 7. MapLibre boot cost on heavily throttled mobile remains high on map pages.
-8. Not deployed publicly; no production hosting, custom domain, or real-user monitoring.
-9. Offline E2E navigation not automated; service worker caching is verified by route checks/code inspection.
+8. GitHub Pages is static hosting: no Next.js runtime, no request-time SSR, no `headers()`/redirects, and no custom domain or real-user monitoring. Lighthouse and paint metrics were measured on the local production build, not on the public URL.
+9. Offline E2E navigation across every route is not automated; the static-export browser check verifies cached home, the offline fallback for an uncached route, cache-version cleanup, and recovery when back online.
 10. Single city (Dhaka) configured.
 
 ## J. Run instructions
@@ -137,3 +137,13 @@ Optional env vars: see `.env.example` (`NEXT_PUBLIC_MAP_STYLE_URL`, `NEXT_PUBLIC
 This project demonstrates: product thinking and information architecture; distinctive responsive design with tokenized dark/light themes; strict TypeScript domain modeling; provider-adapter architecture with runtime validation and honest data status handling; MapLibre GL JS 6 integration with clustering, layers, geolocation, map/list parity and performance-aware source updates; Recharts visualization with data tables and export; TanStack Query caching/error handling; IndexedDB local-first workflows; URL-shareable state; PWA/offline fundamentals; English/Bangla i18n; WCAG 2.2 AA-targeted accessibility with automated proof; unit/component/E2E testing; and disciplined documentation of limitations and measured performance.
 
 It is a credible senior-frontend portfolio piece specifically because it does **not** pretend to have live Dhaka traffic or transit data, and because every claim in this report maps to a file, test, or measured artifact in the repository.
+
+## L. Deployment (GitHub Pages)
+
+- **Public URL:** https://aliahasan399.github.io/Frontend-Project-CityPulse/ · **Repository:** https://github.com/Aliahasan399/Frontend-Project-CityPulse · **Provider:** GitHub Pages · **Method:** GitHub Actions workflow `.github/workflows/deploy.yml` with a Next.js static export.
+- **Base path:** `GITHUB_PAGES=true` (set in the workflow's build step) enables `output: "export"`, `trailingSlash: true`, `basePath: "/Frontend-Project-CityPulse"`, `images: { unoptimized: true }`, and inlines the flag into client bundles via `next.config.ts` `env`. Local dev/build keep the domain root. Central helper: `src/lib/deployment.ts` (`withBasePath`, `SITE_ORIGIN`).
+- **PWA:** `manifest.webmanifest` start_url/scope/icons/shortcuts use the base path; the worker registers at `/Frontend-Project-CityPulse/sw.js` with scope `/Frontend-Project-CityPulse/`; `public/sw.js` derives its scope from `self.registration.scope`, precaches scoped URLs, removes old `citypulse-shell-*` caches on activation, and `offline.html` links home relatively.
+- **SEO:** `src/app/robots.ts` and `src/app/sitemap.ts` emit production URLs under the project path; layout metadata uses `metadataBase` and `./` canonical/OG URLs so each route gets its own canonical.
+- **Workflow:** checkout → Node 22 → `npm ci` → `npm run typecheck` → `npm run lint` → `npm test` → `npm run build` (`GITHUB_PAGES=true`) → `node scripts/verify-static-export.mjs` → `actions/configure-pages` → `actions/upload-pages-artifact` (`path: out`) → `actions/deploy-pages` in the `github-pages` environment. Permissions: `contents: read` at workflow level; `pages: write` + `id-token: write` only on the deploy job; concurrency group `pages`.
+- **Static verification:** `scripts/verify-static-export.mjs` checks 22 HTML files, 1,067 local references, prefixed assets, manifest, worker scope logic, robots and sitemap. `scripts/verify-static-browser.mjs` (against `scripts/serve-static.mjs` mounting `out/` at the project path) confirmed all 15 routes return 200 with correct headings, no console errors and no horizontal overflow; MapLibre canvas + OpenFreeMap tiles; live Open-Meteo weather (17°C) and AQI (160), Overpass nearby pharmacies and Photon search; service worker active at the project scope, stale cache removed on re-registration, offline fallback, 404 page, theme/Bangla persistence, saved-alert IndexedDB persistence, and mobile overflow checks. Raw evidence: `docs/static-export-verification.json`.
+- **Limits:** GitHub Pages has no runtime Next.js server — no Route Handlers, Server Actions, request-time SSR, middleware, redirects, or `headers()`; external providers are reached directly from the browser and may be slow or unavailable; public-site Lighthouse has not been measured separately from the local build.

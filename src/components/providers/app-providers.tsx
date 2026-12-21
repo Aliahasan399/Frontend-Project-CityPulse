@@ -8,6 +8,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { useSystemPrefersDark } from "@/hooks/use-system-theme";
 import { applyDocumentPreferences, resolveTheme } from "@/lib/theme";
 import { useAppStore } from "@/store/app-store";
+import { withBasePath } from "@/lib/deployment";
 import type { ReactNode } from "react";
 
 function PreferenceSync() {
@@ -36,7 +37,9 @@ function ServiceWorkerRegister() {
     if (process.env.NODE_ENV !== "production") return;
     if (!("serviceWorker" in navigator)) return;
     const register = () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {
+      const swUrl = withBasePath("/sw.js");
+      const scope = withBasePath("/");
+      navigator.serviceWorker.register(swUrl, { scope }).catch(() => {
         // Offline support is progressive enhancement; the app remains usable.
       });
     };

@@ -7,6 +7,7 @@ import {
 import "./globals.css";
 import { AppProviders } from "@/components/providers/app-providers";
 import { THEME_BOOTSTRAP_SCRIPT } from "@/lib/theme";
+import { SITE_ORIGIN, withBasePath } from "@/lib/deployment";
 
 const bricolage = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -35,6 +36,8 @@ export const metadata: Metadata = {
   description:
     "CityPulse is a frontend-first urban mobility and public intelligence platform for Dhaka: weather, air quality, transit reference, traffic, journeys, alerts, nearby services, and analytics.",
   applicationName: "CityPulse",
+  metadataBase: new URL(SITE_ORIGIN),
+  alternates: { canonical: "./" },
   authors: [{ name: "Ali Ahasan" }],
   keywords: [
     "CityPulse",
@@ -45,15 +48,16 @@ export const metadata: Metadata = {
     "Next.js",
     "MapLibre",
   ],
-  manifest: "/manifest.webmanifest",
+  manifest: withBasePath("/manifest.webmanifest"),
   icons: {
     icon: [
-      { url: "/favicon.svg", type: "image/svg+xml" },
-      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: withBasePath("/favicon.svg"), type: "image/svg+xml" },
+      { url: withBasePath("/icons/icon-192.png"), sizes: "192x192", type: "image/png" },
     ],
-    apple: [{ url: "/icons/icon-192.png", sizes: "192x192" }],
+    apple: [{ url: withBasePath("/icons/icon-192.png"), sizes: "192x192" }],
   },
   openGraph: {
+    url: "./",
     title: "CityPulse — Understand Your City. Move Smarter.",
     description:
       "A city companion for Dhaka: air, weather, transport, journeys, and public data — with clear labels for what is live and what is simulated.",

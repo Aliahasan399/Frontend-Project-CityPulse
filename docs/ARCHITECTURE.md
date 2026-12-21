@@ -2,10 +2,11 @@
 
 ## Rendering strategy
 
-- **Next.js 16 App Router, server deployment.** Route files in `src/app/` are Server Components that export metadata and render one feature Client Component. There are **no Route Handlers, API routes, middleware proxies, databases, or auth services**.
+- **Next.js 16 App Router, prerendered static export on GitHub Pages.** Route files in `src/app/` are Server Components that export metadata and render one feature Client Component; at build time they are prerendered to HTML (`output: "export"`, `trailingSlash: true`, `basePath` from `GITHUB_PAGES=true` in `src/lib/deployment.ts`). There are **no Route Handlers, API routes, middleware proxies, databases, or auth services**. Locally, `npm run build` + `npm run start` still runs the regular Next.js server.
 - Client Components are used where browser APIs are required: maps, charts, geolocation, IndexedDB, preferences, forms, dialogs, and data fetching. All interactive workspaces live in `src/features/<module>/`.
 - `src/app/layout.tsx` loads three fonts through `next/font/google` (Bricolage Grotesque, Instrument Sans, Noto Sans Bengali), applies metadata/viewport settings, and mounts `AppProviders`.
-- `next.config.ts` adds basic security headers (`nosniff`, frame denial, referrer policy, permissions policy). No CSP is shipped because no CSP was verified against MapLibre workers, inline bootstrap script, and remote style/glyph hosts.
+- `next.config.ts` adds basic security headers (`nosniff`, frame denial, referrer policy, permissions policy) for the local Next.js server only; GitHub Pages does not apply custom response headers. No CSP is shipped because no CSP was verified against MapLibre workers, inline bootstrap script, and remote style/glyph hosts.
+- `src/lib/deployment.ts` centralises the build-time hosting flag (`GITHUB_PAGES`), the `/Frontend-Project-CityPulse` base path, `SITE_ORIGIN`, and `withBasePath()`. `next.config.ts` inlines `GITHUB_PAGES` into client bundles so the service-worker registration uses the same prefix. `src/app/manifest.ts`, `robots.ts`, `sitemap.ts` and `layout.tsx` derive their URLs from it; the build-time flag is also set for the static export build in `.github/workflows/deploy.yml`.
 
 ## Request and data flow
 

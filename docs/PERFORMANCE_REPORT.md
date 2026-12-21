@@ -73,3 +73,4 @@ What this shows:
 3. **Client components for interactive pages** mean hydration is required before the page becomes interactive; the static shells are fast to paint but map/chart pages pay JavaScript hydration cost.
 4. **No image optimisation audit applies** — the app uses SVG icons, CSS, and no content raster images beyond icons; map tiles are remote.
 5. Lighthouse results are environment-sensitive; treat them as lab evidence, not as guarantees for every device/network.
+6. **All numbers in this report were measured on the local production build (`next start`), not on GitHub Pages.** The public site is a static export on GitHub Pages CDN; edge latency, cache headers and TLS differ from localhost and have not been measured separately. GitHub Pages does not run the `headers()` block, so local response-header optimisations do not apply there either.
