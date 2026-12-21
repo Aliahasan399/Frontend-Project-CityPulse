@@ -34,3 +34,9 @@ yarn-error.log*
 
 # vercel
 .vercel
+
+# private study notes live outside this repository (F:\FrontendProject(CityPulse-Private-Notes))
+# patterns kept only as a safety net against accidental copies
+CITYPULSE-LEARNING-NOTES.md
+CITYPULSE-INTERVIEW-NIGHT-REVIEW.md
+*-Private-Notes/
