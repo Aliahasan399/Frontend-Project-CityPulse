@@ -112,3 +112,17 @@ Browser results on the static export mounted at the project sub-path:
 - **Mobile:** 390×844 home, explore, journeys, alerts — 0px overflow.
 
 Note on `scripts/serve-static.mjs`: GitHub Pages flattens RSC prefetch payload paths such as `/explore/__next.explore.__PAGE__.txt` while Next writes them as nested folders; the local static server resolves both shapes so prefetch behaviour can be observed without 404 noise.
+
+## Public GitHub Pages verification (after deployment)
+
+The same browser script was run against the live site `https://aliahasan399.github.io/Frontend-Project-CityPulse/` after workflow run `50869578016` succeeded. Raw result: `docs/public-site-verification.json`.
+
+- **Routes:** 15/15 HTTP 200, expected `<h1>`, 0 console errors, 0px overflow.
+- **MapLibre:** canvas present, OpenFreeMap attribution, 11 style/tile requests.
+- **Live providers:** weather 17°C, US AQI 160, Overpass pharmacies 30, Photon "Dhanmondi" 5 results, no app console errors.
+- **PWA:** manifest 200 (`start_url`/`scope` `/Frontend-Project-CityPulse/`), icons 200, worker active at `https://aliahasan399.github.io/Frontend-Project-CityPulse/`, old `citypulse-shell-v1` cache removed on re-registration, offline home renders, uncached route shows `Offline · CityPulse`, back online shows the real page.
+- **Local-first:** Bangla + theme persisted after reload; bookmarked alert persisted after reload in `citypulse-local`.
+- **404:** HTTP 404 with custom heading; home link `/Frontend-Project-CityPulse/`.
+- **Mobile 390×844:** 0px overflow on home, explore, journeys, alerts.
+- **Direct HTTP:** `/explore/` canonical `https://aliahasan399.github.io/Frontend-Project-CityPulse/explore/`; `robots.txt`, `sitemap.xml`, `manifest.webmanifest` 200. Response headers include `cache-control: max-age=600` and no `X-Frame-Options`/`X-Content-Type-Options` (GitHub Pages does not apply `headers()`).
+- **Public paint sample (desktop Chromium, one visit):** TTFB ~118 ms, load ~677 ms, LCP ~1.34 s, CLS 0, ~572 KB transferred.

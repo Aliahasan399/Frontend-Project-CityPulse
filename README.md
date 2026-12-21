@@ -133,6 +133,7 @@ CityPulse is a static export on GitHub Pages. No Next.js server runs there.
 - **PWA:** `manifest.webmanifest`, icons, `sw.js` registration and `offline.html` all use the base path. The service worker derives its scope from its own registration URL, caches only shell/static assets (never API responses), and drops old `citypulse-shell-*` caches on activation.
 - **SEO:** `robots.txt`, `sitemap.xml`, canonical and Open Graph URLs are generated with the production origin + base path.
 - **Hosting limits:** GitHub Pages cannot run Route Handlers, Server Actions, request-time SSR, middleware, redirects, or the `headers()` block in `next.config.ts`; those security headers apply only to the local `next start` server. Client-side providers (Open-Meteo, Overpass/Nominatim, Photon, basemaps) work as on any static host when the providers are reachable.
+- **Verified deployment:** workflow run [50869578016](https://github.com/Aliahasan399/Frontend-Project-CityPulse/actions/runs/50869578016) — build and deploy jobs succeeded; Pages source `build_type: workflow`, HTTPS enforced. Post-deploy browser check of the live site (15 routes, MapLibre, live providers, PWA/offline, IndexedDB, 404, mobile) is recorded in [`docs/public-site-verification.json`](docs/public-site-verification.json).
 
 Reproduce the Pages build locally:
 
