@@ -115,7 +115,7 @@ Note on `scripts/serve-static.mjs`: GitHub Pages flattens RSC prefetch payload p
 
 ## Public GitHub Pages verification (after deployment)
 
-The same browser script was run against the live site `https://aliahasan399.github.io/Frontend-Project-CityPulse/` after workflow run `50869578016` succeeded. Raw result: `docs/public-site-verification.json`.
+The same browser script was run against the live site `https://aliahasan399.github.io/Frontend-Project-CityPulse/` after workflow run `50869578016` succeeded; the follow-up documentation commit then triggered workflow run `50870917018`, which also succeeded and left the site serving HTTP 200. Raw result: `docs/public-site-verification.json`.
 
 - **Routes:** 15/15 HTTP 200, expected `<h1>`, 0 console errors, 0px overflow.
 - **MapLibre:** canvas present, OpenFreeMap attribution, 11 style/tile requests.
